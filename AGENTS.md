@@ -14,6 +14,8 @@ Use American TV shows and Matt's Teach skill to teach US geography. The website 
 - **Spatial relationships:** City locations, relative distances, and regional connections.
 - **Economic geography:** How geography and climate shape economic regions, industries, ports, shipping routes, and trade.
 
+This section serves as the project's mission. Do not ask the user to restate the learning objectives defined here.
+
 ## Teaching Rules
 
 - Follow `.agents/skills/teach`.
