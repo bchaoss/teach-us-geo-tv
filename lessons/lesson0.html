@@ -163,6 +163,41 @@
         font-weight: 600;
       }
 
+      .boundary-controls {
+        display: inline-flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 5px;
+        margin-left: auto;
+      }
+
+      .boundary-label {
+        color: var(--muted);
+        font-size: 0.72rem;
+        margin-right: 2px;
+      }
+
+      .boundary-btn {
+        padding: 4px 8px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: var(--card);
+        color: var(--muted);
+        font-size: 0.74rem;
+        cursor: pointer;
+      }
+
+      .boundary-btn.active {
+        color: #fffdf9;
+        background: #57534e;
+        border-color: #57534e;
+      }
+
+      .boundary-btn:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
       #leaflet-map {
         width: 100%;
         height: 450px;
@@ -442,6 +477,12 @@
               重要城市/港口: 开
             </button>
             <button id="open-map-window-btn" class="mini-btn" type="button">独立地图窗口 ↗</button>
+            <div class="boundary-controls" aria-label="地图边界图层">
+              <span class="boundary-label">边界</span>
+              <button class="boundary-btn" data-boundary="countries" type="button" aria-pressed="false">国界</button>
+              <button class="boundary-btn" data-boundary="states" type="button" aria-pressed="false">州界</button>
+              <button class="boundary-btn" data-boundary="metros" type="button" aria-pressed="false">都会区</button>
+            </div>
           </div>
           <div id="leaflet-map"></div>
         </div>
@@ -742,6 +783,94 @@
       const mapChannel = new BroadcastChannel('north-america-learning-map');
       const windowRole = isMapWindow ? 'popup' : 'main';
 
+      const boundaryVisibility = { countries: false, states: false, metros: false };
+      const boundaryLayers = {};
+      const boundaryRequests = {};
+
+      const boundarySources = {
+        countries: 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_boundary_lines_land.geojson',
+        states: 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_1_states_provinces_lines.geojson',
+      };
+
+      const metroQuery = new URL('https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_Current/MapServer/93/query');
+      metroQuery.search = new URLSearchParams({
+        where: ["BASENAME LIKE '%Boston%'", "BASENAME LIKE '%New York%'", "BASENAME LIKE '%Scranton%'", "BASENAME LIKE '%Washington%'", "BASENAME LIKE '%Chicago%'", "BASENAME LIKE '%Seattle%'", "BASENAME LIKE '%San Francisco%'", "BASENAME LIKE '%Los Angeles%'"] .join(' OR '),
+        outFields: 'BASENAME,NAME,GEOID',
+        returnGeometry: 'true',
+        outSR: '4326',
+        f: 'geojson',
+      }).toString();
+
+      function updateBoundaryButtons() {
+        document.querySelectorAll('[data-boundary]').forEach((button) => {
+          const active = Boolean(boundaryVisibility[button.dataset.boundary]);
+          button.classList.toggle('active', active);
+          button.setAttribute('aria-pressed', String(active));
+        });
+      }
+
+      function isLessonMetro(feature) {
+        const name = (feature.properties?.BASENAME || feature.properties?.NAME || '').toLowerCase();
+        return ['boston', 'new york', 'scranton', 'washington', 'chicago', 'seattle', 'san francisco', 'los angeles'].some((city) => name.includes(city));
+      }
+
+      async function loadBoundaryLayer(type) {
+        if (boundaryLayers[type]) return boundaryLayers[type];
+        if (!boundaryRequests[type]) {
+          const url = type === 'metros' ? metroQuery.toString() : boundarySources[type];
+          boundaryRequests[type] = fetch(url)
+            .then((response) => {
+              if (!response.ok) throw new Error('HTTP ' + response.status);
+              return response.json();
+            })
+            .then((data) => {
+              if (type === 'metros' && data.error) throw new Error(data.error.message || 'Census query failed');
+              const features = type === 'states'
+                ? data.features.filter((feature) => feature.properties?.adm0_a3 === 'USA')
+                : type === 'metros'
+                  ? data.features.filter(isLessonMetro)
+                  : data.features;
+              const filteredData = { ...data, features };
+              const style = type === 'countries'
+                ? { color: '#57534e', weight: 1.5, opacity: 0.8 }
+                : type === 'states'
+                  ? { color: '#b45309', weight: 1.1, opacity: 0.75 }
+                  : { color: '#2563eb', weight: 2, opacity: 0.85, fillColor: '#60a5fa', fillOpacity: 0.07 };
+              boundaryLayers[type] = L.geoJSON(filteredData, {
+                style,
+                onEachFeature: type === 'metros' ? (feature, layer) => {
+                  const name = feature.properties?.BASENAME || feature.properties?.NAME;
+                  if (name) layer.bindTooltip(name, { sticky: true });
+                } : undefined,
+              });
+              return boundaryLayers[type];
+            })
+            .catch((error) => {
+              delete boundaryRequests[type];
+              boundaryVisibility[type] = false;
+              updateBoundaryButtons();
+              console.error('Failed to load ' + type + ' boundary layer:', error);
+              throw error;
+            });
+        }
+        return boundaryRequests[type];
+      }
+
+      async function renderBoundaryLayers() {
+        for (const type of Object.keys(boundaryVisibility)) {
+          if (!boundaryVisibility[type]) {
+            if (boundaryLayers[type] && map.hasLayer(boundaryLayers[type])) map.removeLayer(boundaryLayers[type]);
+            continue;
+          }
+          try {
+            const layer = await loadBoundaryLayer(type);
+            if (boundaryVisibility[type] && !map.hasLayer(layer)) layer.addTo(map);
+          } catch (error) {
+            // The failed layer is reset by loadBoundaryLayer; other layers remain usable.
+          }
+        }
+      }
+
       function getMapState() {
         const center = map.getCenter();
         return {
@@ -751,6 +880,7 @@
           zoom: map.getZoom(),
           selectedCityId,
           showRefPorts,
+          boundaryVisibility: { ...boundaryVisibility },
         };
       }
 
@@ -777,12 +907,22 @@
         if (typeof state.showRefPorts === 'boolean') {
           showRefPorts = state.showRefPorts;
         }
+        if (state.boundaryVisibility && typeof state.boundaryVisibility === 'object') {
+          Object.keys(boundaryVisibility).forEach((type) => {
+            if (typeof state.boundaryVisibility[type] === 'boolean') {
+              boundaryVisibility[type] = state.boundaryVisibility[type];
+            }
+          });
+        }
         if (Array.isArray(state.center) && Number.isFinite(state.zoom)) {
           map.setView(state.center, state.zoom, { animate: false });
         }
 
         renderMapOverlays();
+        renderBoundaryLayers();
+        updateBoundaryButtons();
         updatePortsButton();
+      updateBoundaryButtons();
 
         if (!isMapWindow) {
           renderDetailPanel();
@@ -1026,6 +1166,16 @@
         });
 
         openMapWindowBtn?.addEventListener('click', openMapWindow);
+
+        document.querySelectorAll('[data-boundary]').forEach((button) => {
+          button.addEventListener('click', () => {
+            const type = button.dataset.boundary;
+            boundaryVisibility[type] = !boundaryVisibility[type];
+            updateBoundaryButtons();
+            renderBoundaryLayers();
+            broadcastMapState();
+          });
+        });
 
         document.querySelectorAll('.filter-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
