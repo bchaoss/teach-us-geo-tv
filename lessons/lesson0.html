@@ -791,14 +791,7 @@
         countries: 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_boundary_lines_land.geojson',
       };
 
-      const stateQuery = new URL('https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/State_County/MapServer/4/query');
-      stateQuery.search = new URLSearchParams({
-        where: '1=1',
-        outFields: 'GEOID,STUSAB,BASENAME',
-        returnGeometry: 'true',
-        outSR: '4326',
-        f: 'geojson',
-      }).toString();
+      const stateSource = 'https://raw.githubusercontent.com/EricDalnas/leaflet.us-states/main/src/us-states.geojson';
 
       const metroQuery = new URL('https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_Current/MapServer/93/query');
       metroQuery.search = new URLSearchParams({
@@ -825,7 +818,7 @@
       async function loadBoundaryLayer(type) {
         if (boundaryLayers[type]) return boundaryLayers[type];
         if (!boundaryRequests[type]) {
-          const url = type === 'metros' ? metroQuery.toString() : type === 'states' ? stateQuery.toString() : boundarySources[type];
+          const url = type === 'metros' ? metroQuery.toString() : type === 'states' ? stateSource : boundarySources[type];
           boundaryRequests[type] = fetch(url)
             .then((response) => {
               if (!response.ok) throw new Error('HTTP ' + response.status);
@@ -837,7 +830,7 @@
               const features = type === 'metros'
                 ? data.features.filter(isLessonMetro)
                 : type === 'states'
-                  ? data.features.filter((feature) => Number(feature.properties?.GEOID) < 60)
+                  ? data.features.filter((feature) => !['AK', 'HI', 'PR'].includes(feature.properties?.STUSPS))
                   : data.features;
               const filteredData = { ...data, features };
               const style = type === 'countries'
