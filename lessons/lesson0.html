@@ -791,9 +791,9 @@
         countries: 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_boundary_lines_land.geojson',
       };
 
-      const stateQuery = new URL('https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/State_County/MapServer/0/query');
+      const stateQuery = new URL('https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/State_County/MapServer/4/query');
       stateQuery.search = new URLSearchParams({
-        where: "GEOID < '60'",
+        where: '1=1',
         outFields: 'GEOID,STUSAB,BASENAME',
         returnGeometry: 'true',
         outSR: '4326',
@@ -832,8 +832,13 @@
               return response.json();
             })
             .then((data) => {
-              if (type === 'metros' && data.error) throw new Error(data.error.message || 'Census query failed');
-              const features = type === 'metros' ? data.features.filter(isLessonMetro) : data.features;
+              if (data.error) throw new Error(data.error.message || 'Census query failed');
+              if (!Array.isArray(data.features)) throw new Error('Boundary service returned no GeoJSON features');
+              const features = type === 'metros'
+                ? data.features.filter(isLessonMetro)
+                : type === 'states'
+                  ? data.features.filter((feature) => Number(feature.properties?.GEOID) < 60)
+                  : data.features;
               const filteredData = { ...data, features };
               const style = type === 'countries'
                 ? { color: '#57534e', weight: 1.5, opacity: 0.8 }
