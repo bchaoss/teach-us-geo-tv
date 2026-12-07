@@ -791,7 +791,7 @@
         countries: 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_boundary_lines_land.geojson',
       };
 
-      const stateQuery = new URL('https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/USLandmass/MapServer/0/query');
+      const stateQuery = new URL('https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/State_County/MapServer/0/query');
       stateQuery.search = new URLSearchParams({
         where: "GEOID < '60'",
         outFields: 'GEOID,STUSAB,BASENAME',
