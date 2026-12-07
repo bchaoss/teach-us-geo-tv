@@ -1,0 +1,1068 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lesson 0: 北美城市坐标与经济地理版图</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+    <style>
+      :root {
+        --bg: #faf6f0;
+        --card: #fffdf9;
+        --card-hover: #f4ede1;
+        --border: #e5dccb;
+        --text: #292524;
+        --muted: #78716c;
+        --accent: #c26d3a;
+        --accent-soft: rgba(194, 109, 58, 0.12);
+        --east: #d95d5d;
+        --midwest: #d98a2b;
+        --west: #3f916b;
+        --atlantic: #8566b8;
+        --ref-port: #2b6cb0;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei',
+          sans-serif;
+        background-color: var(--bg);
+        color: var(--text);
+        line-height: 1.55;
+        padding: 22px;
+      }
+
+      .container {
+        max-width: 1280px;
+        margin: 0 auto;
+      }
+
+      header {
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 16px;
+        margin-bottom: 22px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 14px;
+      }
+
+      .badge {
+        display: inline-block;
+        background: var(--accent-soft);
+        color: var(--accent);
+        border: 1px solid rgba(194, 109, 58, 0.35);
+        font-size: 0.78rem;
+        font-weight: 600;
+        padding: 2px 10px;
+        border-radius: 999px;
+        margin-bottom: 6px;
+      }
+
+      h1 {
+        font-size: 1.65rem;
+        font-weight: 700;
+        color: #1c1917;
+      }
+
+      .subtitle {
+        color: var(--muted);
+        font-size: 0.9rem;
+        margin-top: 2px;
+      }
+
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        font-size: 0.82rem;
+      }
+
+      .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        background: var(--card);
+        padding: 4px 10px;
+        border-radius: 7px;
+        border: 1px solid var(--border);
+      }
+
+      .dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+      }
+
+      .visual-grid {
+        display: grid;
+        grid-template-columns: 1.6fr 1fr;
+        gap: 18px;
+        margin-bottom: 24px;
+      }
+
+      @media (max-width: 980px) {
+        .visual-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .panel {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 18px;
+        box-shadow: 0 2px 10px rgba(120, 113, 108, 0.05);
+      }
+
+      .panel-title {
+        font-size: 1rem;
+        font-weight: 600;
+        margin-bottom: 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+
+      .mini-btn,
+      .filter-btn {
+        background: var(--bg);
+        color: var(--muted);
+        border: 1px solid var(--border);
+        padding: 5px 12px;
+        border-radius: 7px;
+        font-size: 0.82rem;
+        cursor: pointer;
+        transition: all 0.15s ease;
+      }
+
+      .mini-btn:hover,
+      .mini-btn.active,
+      .filter-btn:hover,
+      .filter-btn.active {
+        background: var(--accent);
+        color: #fffdf9;
+        border-color: var(--accent);
+        font-weight: 600;
+      }
+
+      #leaflet-map {
+        width: 100%;
+        height: 450px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        z-index: 1;
+      }
+
+      .city-tooltip {
+        background: transparent;
+        border: none;
+        box-shadow: none;
+        color: #1c1917;
+        font-weight: 700;
+        font-size: 11px;
+        padding: 0;
+        text-shadow:
+          0 0 3px #fffdf9,
+          0 0 3px #fffdf9; /* 保留极淡白边防止地图线挡字 */
+      }
+
+      /* 去掉 Leaflet 默认的小三角箭头 */
+      .city-tooltip::before {
+        display: none;
+      }
+
+      /* 可选: 把重要港口的蓝框也去掉 */
+      .ref-tooltip {
+        background: transparent;
+        border: none;
+        box-shadow: none;
+        color: #1e40af;
+        font-weight: 600;
+        font-size: 10px;
+        padding: 0;
+        text-shadow: 0 0 3px #fffdf9;
+      }
+      .ref-tooltip::before {
+        display: none;
+      }
+
+      .detail-box {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .detail-header {
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 10px;
+      }
+
+      .detail-shows {
+        color: var(--accent);
+        font-weight: 700;
+        font-size: 1.05rem;
+        font-style: italic;
+      }
+
+      .detail-city {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: #1c1917;
+      }
+
+      .detail-region {
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+
+      .detail-list {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        font-size: 0.9rem;
+      }
+
+      .detail-list li strong {
+        color: #44403c;
+      }
+
+      .distance-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 6px;
+      }
+
+      .pill {
+        background: #f5efe4;
+        border: 1px solid var(--border);
+        padding: 3px 9px;
+        border-radius: 6px;
+        font-size: 0.8rem;
+        color: #44403c;
+      }
+
+      .table-container {
+        overflow-x: auto;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.88rem;
+        text-align: left;
+      }
+
+      th {
+        background: #f5efe4;
+        color: #57534e;
+        font-weight: 600;
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--border);
+        white-space: nowrap;
+      }
+
+      td {
+        padding: 11px 12px;
+        border-bottom: 1px solid var(--border);
+        vertical-align: top;
+      }
+
+      tr:last-child td {
+        border-bottom: none;
+      }
+
+      tr.data-row {
+        cursor: pointer;
+        transition: background 0.15s ease;
+      }
+
+      tr.data-row:hover,
+      tr.data-row.selected {
+        background: var(--card-hover);
+      }
+
+      .show-title {
+        font-weight: 700;
+        font-style: italic;
+        color: #1c1917;
+        display: block;
+      }
+
+      .region-tag {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 5px;
+        font-size: 0.76rem;
+        font-weight: 600;
+      }
+
+      .logic-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+
+      .logic-card h3 {
+        font-size: 0.96rem;
+        color: var(--accent);
+        margin-bottom: 8px;
+      }
+
+      .logic-card ul {
+        padding-left: 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        font-size: 0.88rem;
+        color: #44403c;
+      }
+
+      .quiz-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 16px;
+      }
+
+      .quiz-card {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 14px;
+      }
+
+      .quiz-q {
+        font-weight: 600;
+        font-size: 0.92rem;
+        margin-bottom: 10px;
+        color: #1c1917;
+      }
+
+      .quiz-opts {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+      }
+
+      .opt-btn {
+        text-align: left;
+        background: var(--card);
+        color: var(--text);
+        border: 1px solid var(--border);
+        padding: 7px 11px;
+        border-radius: 7px;
+        font-size: 0.86rem;
+        cursor: pointer;
+      }
+
+      .opt-btn:hover {
+        border-color: var(--accent);
+      }
+
+      .opt-btn.correct {
+        background: rgba(63, 145, 107, 0.16);
+        border-color: #3f916b;
+        color: #1f5e42;
+        font-weight: 600;
+      }
+
+      .opt-btn.wrong {
+        background: rgba(217, 93, 93, 0.16);
+        border-color: #d95d5d;
+        color: #992929;
+      }
+
+      .quiz-feedback {
+        margin-top: 8px;
+        font-size: 0.84rem;
+        color: #44403c;
+        background: rgba(194, 109, 58, 0.09);
+        border-left: 3px solid var(--accent);
+        padding: 7px 10px;
+        border-radius: 4px;
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <div>
+          <span class="badge">Teach · Lesson 0</span>
+          <h1>北美城市坐标与经济地理版图</h1>
+        </div>
+        <div class="legend">
+          <div class="legend-item">
+            <span class="dot" style="background: var(--atlantic)"></span>北大西洋沿岸
+          </div>
+          <div class="legend-item">
+            <span class="dot" style="background: var(--east)"></span>美国东北部
+          </div>
+          <div class="legend-item">
+            <span class="dot" style="background: var(--midwest)"></span>中西部五大湖
+          </div>
+          <div class="legend-item">
+            <span class="dot" style="background: var(--west)"></span>太平洋沿岸
+          </div>
+        </div>
+      </header>
+
+      <div class="visual-grid">
+        <div class="panel">
+          <div class="panel-title">
+            <span>1. 空间区位地图</span>
+          </div>
+          <div class="toolbar">
+            <button id="view-usa-btn" class="mini-btn active" type="button">聚焦 USA</button>
+            <button id="view-americas-btn" class="mini-btn" type="button">全美洲视角</button>
+            <button id="toggle-ports-btn" class="mini-btn active" type="button">
+              重要城市/港口: 开
+            </button>
+            <button id="open-map-window-btn" class="mini-btn" type="button">独立地图窗口 ↗</button>
+          </div>
+          <div id="leaflet-map"></div>
+        </div>
+
+        <div class="panel">
+          <div id="detail-panel" class="detail-box"></div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-bottom: 24px">
+        <div class="panel-title">
+          <span>2. 剧集—地理板块</span>
+        </div>
+        <div class="filters">
+          <button class="filter-btn active" data-filter="all" type="button">全部</button>
+          <button class="filter-btn" data-filter="atlantic" type="button">北大西洋沿岸</button>
+          <button class="filter-btn" data-filter="east" type="button">美国东北部</button>
+          <button class="filter-btn" data-filter="midwest" type="button">中西部五大湖</button>
+          <button class="filter-btn" data-filter="west" type="button">太平洋沿岸</button>
+        </div>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>经度序</th>
+                <th>剧集</th>
+                <th>城市与州/省</th>
+                <th>地理板块</th>
+                <th>气候与自然地理</th>
+                <th>经济与产业</th>
+                <th>剧中线索</th>
+              </tr>
+            </thead>
+            <tbody id="mapping-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="logic-grid">
+        <div class="panel logic-card">
+          <h3>① 空间距离与走廊</h3>
+          <ul>
+            <li>
+              <strong>NYC–Scranton：</strong>驾车约 2.5
+              小时；历史上以铁路运输无烟煤，连接内陆矿区与纽约港。
+            </li>
+            <li>
+              <strong>NYC–Chicago：</strong>直飞约 2.5
+              小时；铁路与五大湖水运共同连接东部市场和内陆腹地。
+            </li>
+            <li>
+              <strong>纽约–洛杉矶：</strong>直飞约 6
+              小时；横跨落基山脉，体现东西海岸之间的空间跨度。
+            </li>
+          </ul>
+        </div>
+        <div class="panel logic-card">
+          <h3>② 太平洋沿岸三城分工</h3>
+          <ul>
+            <li>
+              <strong>Seattle: </strong>偏重航空制造与面向东亚的大圆航线(Great Circle Route)
+              深水港。
+            </li>
+            <li>
+              <strong>San Francisco: </strong>依托金门海峡(Golden Gate)
+              与海湾区位，连接金融与科技中心。
+            </li>
+            <li><strong>Los Angeles: </strong>影视娱乐、航天与跨太平洋集装箱港口集群。</li>
+          </ul>
+        </div>
+        <div class="panel logic-card">
+          <h3>③ 极东参照节点</h3>
+          <ul>
+            <li><strong>St. John's：</strong>位于纽芬兰岛东端，距纽约直飞约 3.5 小时。</li>
+            <li>
+              <strong>区位价值: </strong>受 拉布拉多寒流 影响多雾冷湿，是跨大西洋航线与渔业枢纽。
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <span>3. 随堂测验</span>
+        </div>
+        <div id="quiz-container" class="quiz-grid"></div>
+      </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+    <script src="./config.local.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+    <script>
+      const geoData = [
+        {
+          id: 'stjohns',
+          order: '1',
+          group: 'atlantic',
+          color: '#8566b8',
+          lat: 47.5615,
+          lon: -52.7126,
+          shows: ['Hudson & Rex'],
+          city: "St. John's",
+          state: 'Newfoundland and Labrador, Canada',
+          region: '北大西洋沿岸 North Atlantic',
+          climate: '副极地海洋性气候，受拉布拉多寒流影响多雾冷湿。',
+          economy: '北大西洋渔业、近海油气与跨大西洋航线补给港。',
+          clues: '阴冷海港、海事救援与近海航运案件。',
+          distances: ['距 NYC：直飞约 3.5 小时', '北美重要的跨大西洋航运节点'],
+        },
+        {
+          id: 'nyc',
+          order: '2',
+          group: 'east',
+          color: '#d95d5d',
+          lat: 40.7128,
+          lon: -74.006,
+          shows: ['FBI', 'Brooklyn Nine-Nine'],
+          city: 'New York City',
+          state: 'New York',
+          region: '美国东北部 Northeast',
+          climate: '温带大陆性湿润气候，河口深水不冻港。',
+          economy: '金融、国际航运、媒体与跨国公司总部。',
+          clues: '三州地区港口反恐、地铁通勤与布鲁克林码头。',
+          distances: [
+            '距 Scranton：驾车约 2.5 小时',
+            '距 Chicago：直飞约 2.5 小时',
+            '距 LA：直飞约 6 小时',
+          ],
+        },
+        {
+          id: 'scranton',
+          order: '3',
+          group: 'east',
+          color: '#d95d5d',
+          lat: 41.409,
+          lon: -75.6624,
+          shows: ['The Office'],
+          city: 'Scranton',
+          state: 'Pennsylvania',
+          region: '美国东北部 Northeast',
+          climate: '山地谷地地形(Ridge-and-Valley)，冬季寒冷多雪。',
+          economy: '早期无烟煤重工业，现以区域物流与服务业为主。',
+          clues: '纸业公司日常与冬季铲雪、内陆工业转型氛围。',
+          distances: ['距 NYC：驾车约 2.5 小时', '历史上以铁路向纽约港运输无烟煤'],
+        },
+        {
+          id: 'chicago',
+          order: '4',
+          group: 'midwest',
+          color: '#d98a2b',
+          lat: 41.8781,
+          lon: -87.6298,
+          shows: ['The Good Wife', 'ER'],
+          city: 'Chicago',
+          state: 'Illinois',
+          region: '中西部五大湖 Midwest / Great Lakes',
+          climate: 'Humid Continental Climate，密歇根湖带来大湖效应暴雪。',
+          economy: '内陆水陆空枢纽、农产品与大宗商品期货、制造业。',
+          clues: '冬季暴风雪急救、律所与中西部企业总部。',
+          distances: ['距 NYC：直飞约 2.5 小时', '连接五大湖与密西西比河水运网络'],
+        },
+        {
+          id: 'seattle',
+          order: '5',
+          group: 'west',
+          color: '#3f916b',
+          lat: 47.6062,
+          lon: -122.3321,
+          shows: ["Grey's Anatomy"],
+          city: 'Seattle',
+          state: 'Washington',
+          region: '太平洋沿岸 Pacific Coast',
+          climate: '温带海洋性气候，受喀斯喀特山脉)影响多雨。',
+          economy: '飞机制造、云计算与面向东亚的深水港。',
+          clues: '海湾渡轮、绵绵细雨与雪山森林。',
+          distances: ['距 San Francisco：直飞约 2 小时', '距 LA：直飞约 2.5 小时'],
+        },
+        {
+          id: 'sf',
+          order: '6',
+          group: 'west',
+          color: '#3f916b',
+          lat: 37.7749,
+          lon: -122.4194,
+          shows: ["Women's Murder Club"],
+          city: 'San Francisco',
+          state: 'California',
+          region: '太平洋沿岸 Pacific Coast',
+          climate: '地中海气候，夏季多海雾，三面环水。',
+          economy: '金融风投、湾区科技与海湾航运。',
+          clues: '陡峭丘陵街道、海雾与金门海峡湾区。',
+          distances: ['距 LA：驾车约 6 小时', '距 NYC：直飞约 5.5 小时'],
+        },
+        {
+          id: 'la',
+          order: '7',
+          group: 'west',
+          color: '#3f916b',
+          lat: 34.0522,
+          lon: -118.2437,
+          shows: ['The Rookie'],
+          city: 'Los Angeles',
+          state: 'California',
+          region: '太平洋沿岸 Pacific Coast',
+          climate: 'Mediterranean Climate，夏干热、冬温润，本地水资源偏紧。',
+          economy: '影视娱乐、航空航天与跨太平洋集装箱港口集群。',
+          clues: '全年常穿短袖、高速公路追车与集装箱港口。',
+          distances: ['距 San Francisco：驾车约 6 小时', '距 NYC：直飞约 5.5 小时'],
+        },
+      ];
+
+      const referencePorts = [
+        { name: 'Halifax 港', lat: 44.6488, lon: -63.5752, color: '#8566b8' },
+        { name: 'Boston 港', lat: 42.3601, lon: -71.0589, color: '#d95d5d' },
+        { name: 'Baltimore 港', lat: 39.2904, lon: -76.6122, color: '#d95d5d' },
+        { name: 'New Orleans 港', lat: 29.9511, lon: -90.0715, color: '#d98a2b' },
+        { name: 'Houston 港', lat: 29.7604, lon: -95.3698, color: '#d98a2b' },
+        { name: 'Long Beach 港', lat: 33.7701, lon: -118.1937, color: '#3f916b' },
+      ];
+
+      const quizData = [
+        {
+          q: '1. 从上海出发走最短海运航线，货轮通常先到 Seattle 还是 Los Angeles？',
+          options: [
+            'A. Los Angeles，纬度更低',
+            'B. Seattle，北太平洋大圆航线弧长更短',
+            'C. 航程完全相同',
+          ],
+          correct: 1,
+          explanation:
+            '北太平洋大圆航线(Great Circle Route)会向高纬度弯曲，Seattle 是面向东亚的重要门户。',
+        },
+        {
+          q: '2. 19 世纪末 Scranton 与 New York City 之间最核心的联系是什么？',
+          options: [
+            'A. Scranton 产无烟煤经铁路运往纽约港支撑工业与出口',
+            'B. Scranton 向纽约供应热带水果',
+            'C. 两地相距太远没有往来',
+          ],
+          correct: 0,
+          explanation:
+            '两地驾车约 2.5 小时；Scranton 的无烟煤历史上经铁路运往纽约港，形成典型的内陆能源—港口联动。',
+        },
+        {
+          q: "3. Women's Murder Club 所在的 San Francisco 位于哪一板块？",
+          options: [
+            'A. 中西部五大湖 Midwest / Great Lakes',
+            'B. 太平洋沿岸 Pacific Coast',
+            'C. 北大西洋沿岸 North Atlantic',
+          ],
+          correct: 1,
+          explanation: 'San Francisco 位于 California 西侧的太平洋沿岸，紧邻太平洋与旧金山湾区。',
+        },
+      ];
+
+      let selectedCityId = 'nyc';
+      let showRefPorts = true;
+      let map;
+      let overlaysGroup;
+      let portsGroup;
+      let applyingRemoteState = false;
+
+      const isMapWindow = new URLSearchParams(window.location.search).get('mapWindow') === '1';
+      const mapChannel = new BroadcastChannel('north-america-learning-map');
+      const windowRole = isMapWindow ? 'popup' : 'main';
+
+      function getMapState() {
+        const center = map.getCenter();
+        return {
+          type: 'map-state',
+          source: windowRole,
+          center: [center.lat, center.lng],
+          zoom: map.getZoom(),
+          selectedCityId,
+          showRefPorts,
+        };
+      }
+
+      function broadcastMapState() {
+        if (!map || applyingRemoteState) return;
+        mapChannel.postMessage(getMapState());
+      }
+
+      function updatePortsButton() {
+        const portsBtn = document.getElementById('toggle-ports-btn');
+        if (!portsBtn) return;
+        portsBtn.classList.toggle('active', showRefPorts);
+        portsBtn.textContent = `重要城市/港口: ${showRefPorts ? '开' : '关'}`;
+      }
+
+      function applyMapState(state) {
+        if (!state || state.type !== 'map-state' || state.source === windowRole) return;
+
+        applyingRemoteState = true;
+
+        if (geoData.some((item) => item.id === state.selectedCityId)) {
+          selectedCityId = state.selectedCityId;
+        }
+        if (typeof state.showRefPorts === 'boolean') {
+          showRefPorts = state.showRefPorts;
+        }
+        if (Array.isArray(state.center) && Number.isFinite(state.zoom)) {
+          map.setView(state.center, state.zoom, { animate: false });
+        }
+
+        renderMapOverlays();
+        updatePortsButton();
+
+        if (!isMapWindow) {
+          renderDetailPanel();
+          const activeFilter =
+            document.querySelector('.filter-btn.active')?.dataset.filter || 'all';
+          renderTable(activeFilter);
+        }
+
+        applyingRemoteState = false;
+      }
+
+      mapChannel.addEventListener('message', (event) => {
+        const message = event.data;
+        if (message?.type === 'request-map-state' && windowRole === 'main') {
+          mapChannel.postMessage(getMapState());
+        } else if (message?.type === 'map-state') {
+          applyMapState(message);
+        }
+      });
+
+      function initMap() {
+        map = L.map('leaflet-map', {
+          center: [39.5, -96.5],
+          zoom: 4,
+          minZoom: 2,
+          maxZoom: 12,
+        });
+
+        const cartoKey = window.CARTO_KEY || '';
+
+        L.tileLayer(
+          `https://basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}.png?key=${cartoKey}`,
+          {
+            attribution: '&copy; OpenStreetMap &copy; CARTO',
+            maxZoom: 19,
+          },
+        ).addTo(map);
+
+        overlaysGroup = L.layerGroup().addTo(map);
+        portsGroup = L.layerGroup().addTo(map);
+
+        map.on('moveend', broadcastMapState);
+        renderMapOverlays();
+      }
+
+      function renderMapOverlays() {
+        overlaysGroup.clearLayers();
+        portsGroup.clearLayers();
+
+        if (showRefPorts) {
+          referencePorts.forEach((port) => {
+            L.circleMarker([port.lat, port.lon], {
+              radius: 3.5,
+              color: '#fffdf9',
+              weight: 1,
+              fillColor: port.color,
+              fillOpacity: 0.9,
+            })
+              .bindTooltip(port.name, {
+                permanent: true,
+                direction: 'right',
+                className: 'ref-tooltip',
+              })
+              .addTo(portsGroup);
+          });
+        }
+
+        geoData.forEach((item) => {
+          const isSelected = item.id === selectedCityId;
+          const marker = L.circleMarker([item.lat, item.lon], {
+            radius: isSelected ? 9 : 6.5,
+            color: '#fffdf9',
+            weight: isSelected ? 2.5 : 1.5,
+            fillColor: item.color,
+            fillOpacity: 0.95,
+          });
+
+          marker.bindTooltip(item.city, {
+            permanent: true,
+            direction: 'top',
+            offset: [0, -4],
+            className: 'city-tooltip',
+          });
+
+          marker.on('click', () => selectCity(item.id));
+          marker.addTo(overlaysGroup);
+        });
+      }
+
+      function renderDetailPanel() {
+        const item = geoData.find((d) => d.id === selectedCityId);
+        const panel = document.getElementById('detail-panel');
+        if (!panel || !item) return;
+
+        panel.innerHTML = `
+        <div>
+          <div class="detail-header">
+            <div class="detail-shows">${item.shows.join(' · ')}</div>
+            <div class="detail-city">${item.city}</div>
+            <div class="detail-region">${item.state} | ${item.region}</div>
+          </div>
+          <ul class="detail-list" style="margin-top: 10px;">
+            <li><strong>气候与地理: </strong>${item.climate}</li>
+            <li><strong>经济与产业: </strong>${item.economy}</li>
+            <li><strong>剧中线索: </strong>${item.clues}</li>
+          </ul>
+        </div>
+        <div>
+          <div style="font-size: 0.8rem; color: var(--muted);">交通时间参照</div>
+          <div class="distance-pills">
+            ${item.distances.map((d) => `<span class="pill">${d}</span>`).join('')}
+          </div>
+        </div>
+      `;
+      }
+
+      function renderTable(filter = 'all') {
+        const tbody = document.getElementById('mapping-tbody');
+        if (!tbody) return;
+
+        tbody.innerHTML = '';
+        const rows = filter === 'all' ? geoData : geoData.filter((d) => d.group === filter);
+        rows.forEach((item) => {
+          const tr = document.createElement('tr');
+          tr.className = `data-row ${item.id === selectedCityId ? 'selected' : ''}`;
+          tr.addEventListener('click', () => selectCity(item.id));
+          tr.innerHTML = `
+          <td><strong>${item.order}</strong></td>
+          <td>${item.shows.map((show) => `<span class="show-title">${show}</span>`).join('')}</td>
+          <td><strong>${item.city}</strong><br><span style="color:var(--muted); font-size:0.8rem;">${item.state}</span></td>
+          <td><span class="region-tag" style="background:${item.color}1e; color:${item.color}; border:1px solid ${item.color}55;">${item.region}</span></td>
+          <td>${item.climate}</td>
+          <td>${item.economy}</td>
+          <td>${item.clues}</td>
+        `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      function selectCity(id) {
+        selectedCityId = id;
+        renderMapOverlays();
+
+        if (!isMapWindow) {
+          renderDetailPanel();
+          const activeFilter =
+            document.querySelector('.filter-btn.active')?.dataset.filter || 'all';
+          renderTable(activeFilter);
+        }
+
+        broadcastMapState();
+      }
+
+      function setMapView(center, zoom, label) {
+        map.setView(center, zoom);
+        const statusEl = document.getElementById('map-status');
+        if (statusEl) statusEl.textContent = `视图: ${label}`;
+        broadcastMapState();
+      }
+
+      function openMapWindow() {
+        const url = new URL(window.location.href);
+        url.searchParams.set('mapWindow', '1');
+
+        const popup = window.open(
+          url.toString(),
+          'northAmericaMapWindow',
+          'popup=yes,width=1200,height=850',
+        );
+
+        if (!popup) {
+          alert('浏览器阻止了弹出窗口，请允许此网站打开弹出窗口后重试。');
+        }
+      }
+
+      function setupMapWindowLayout() {
+        document.body.classList.add('map-window');
+
+        const container = document.querySelector('.container');
+        const header = document.querySelector('header');
+        const visualGrid = document.querySelector('.visual-grid');
+        const mapPanel = document.querySelector('.visual-grid > .panel:first-child');
+        const detailPanel = document.getElementById('detail-panel');
+
+        if (container) {
+          container.style.width = '100%';
+          container.style.maxWidth = 'none';
+          container.style.margin = '0';
+          container.style.padding = '8px';
+        }
+        if (header) header.style.display = 'none';
+        if (visualGrid) {
+          visualGrid.style.display = 'block';
+          visualGrid.style.margin = '0';
+        }
+        if (mapPanel) {
+          mapPanel.style.width = '100%';
+          mapPanel.style.height = 'calc(100vh - 16px)';
+          mapPanel.style.margin = '0';
+        }
+        if (detailPanel) detailPanel.closest('.panel').style.display = 'none';
+
+        document
+          .querySelectorAll('.container > .panel, .container > .logic-grid')
+          .forEach((element) => {
+            element.style.display = 'none';
+          });
+
+        const mapElement = document.getElementById('leaflet-map');
+        if (mapElement) {
+          mapElement.style.width = '100%';
+          mapElement.style.height = 'calc(100vh - 100px)';
+        }
+
+        document.title = '北美城市空间区位地图';
+      }
+
+      function setupControls() {
+        const usaBtn = document.getElementById('view-usa-btn');
+        const americasBtn = document.getElementById('view-americas-btn');
+        const portsBtn = document.getElementById('toggle-ports-btn');
+        const openMapWindowBtn = document.getElementById('open-map-window-btn');
+
+        usaBtn?.addEventListener('click', () => {
+          usaBtn.classList.add('active');
+          americasBtn?.classList.remove('active');
+          setMapView([39.5, -96.5], 4, '聚焦 USA');
+        });
+
+        americasBtn?.addEventListener('click', () => {
+          americasBtn.classList.add('active');
+          usaBtn?.classList.remove('active');
+          setMapView([10, -82], 3, '全美洲视角');
+        });
+
+        portsBtn?.addEventListener('click', () => {
+          showRefPorts = !showRefPorts;
+          updatePortsButton();
+          renderMapOverlays();
+          broadcastMapState();
+        });
+
+        openMapWindowBtn?.addEventListener('click', openMapWindow);
+
+        document.querySelectorAll('.filter-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            document
+              .querySelectorAll('.filter-btn')
+              .forEach((filterBtn) => filterBtn.classList.remove('active'));
+            btn.classList.add('active');
+            renderTable(btn.dataset.filter);
+          });
+        });
+      }
+
+      function renderQuiz() {
+        const container = document.getElementById('quiz-container');
+        quizData.forEach((item) => {
+          const card = document.createElement('div');
+          card.className = 'quiz-card';
+          const qEl = document.createElement('div');
+          qEl.className = 'quiz-q';
+          qEl.textContent = item.q;
+          const optsEl = document.createElement('div');
+          optsEl.className = 'quiz-opts';
+          const fbEl = document.createElement('div');
+          fbEl.className = 'quiz-feedback';
+          fbEl.textContent = item.explanation;
+
+          item.options.forEach((optText, oIdx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'opt-btn';
+            btn.textContent = optText;
+            btn.addEventListener('click', () => {
+              const btns = optsEl.querySelectorAll('.opt-btn');
+              btns.forEach((b) => b.classList.remove('correct', 'wrong'));
+              if (oIdx === item.correct) {
+                btn.classList.add('correct');
+              } else {
+                btn.classList.add('wrong');
+                btns[item.correct].classList.add('correct');
+              }
+              fbEl.style.display = 'block';
+            });
+            optsEl.appendChild(btn);
+          });
+
+          card.appendChild(qEl);
+          card.appendChild(optsEl);
+          card.appendChild(fbEl);
+          container.appendChild(card);
+        });
+      }
+
+      if (isMapWindow) setupMapWindowLayout();
+
+      setupControls();
+      initMap();
+      updatePortsButton();
+
+      if (!isMapWindow) {
+        renderDetailPanel();
+        renderTable();
+        renderQuiz();
+      } else {
+        mapChannel.postMessage({ type: 'request-map-state', source: 'popup' });
+        window.addEventListener('beforeunload', () => {
+          mapChannel.postMessage({ type: 'map-window-closed', source: 'popup' });
+        });
+      }
+    </script>
+  </body>
+</html>
