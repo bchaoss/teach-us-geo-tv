@@ -826,7 +826,7 @@
             .then((data) => {
               if (type === 'metros' && data.error) throw new Error(data.error.message || 'Census query failed');
               const features = type === 'states'
-                ? data.features.filter((feature) => feature.properties?.adm0_a3 === 'USA')
+                ? data.features.filter((feature) => feature.properties?.ADM0_A3 === 'USA')
                 : type === 'metros'
                   ? data.features.filter(isLessonMetro)
                   : data.features;
