@@ -206,6 +206,22 @@
         z-index: 1;
       }
 
+      .state-tooltip {
+        background: #fffdf9;
+        border: 1px solid #a8a29e;
+        border-radius: 4px;
+        box-shadow: 0 1px 4px rgb(0 0 0 / 14%);
+        color: #292524;
+        font-size: 11px;
+        font-weight: 600;
+        padding: 3px 6px;
+        white-space: nowrap;
+      }
+
+      .state-tooltip::before {
+        display: none;
+      }
+
       .city-tooltip {
         background: transparent;
         border: none;
@@ -815,6 +831,19 @@
         return ['boston', 'new york', 'scranton', 'washington', 'chicago', 'seattle', 'san francisco', 'los angeles'].some((city) => name.includes(city));
       }
 
+      const stateNamesZh = {
+        AL: '阿拉巴马州', AK: '阿拉斯加州', AZ: '亚利桑那州', AR: '阿肯色州', CA: '加利福尼亚州',
+        CO: '科罗拉多州', CT: '康涅狄格州', DE: '特拉华州', FL: '佛罗里达州', GA: '佐治亚州',
+        HI: '夏威夷州', ID: '爱达荷州', IL: '伊利诺伊州', IN: '印第安纳州', IA: '艾奥瓦州',
+        KS: '堪萨斯州', KY: '肯塔基州', LA: '路易斯安那州', ME: '缅因州', MD: '马里兰州',
+        MA: '马萨诸塞州', MI: '密歇根州', MN: '明尼苏达州', MS: '密西西比州', MO: '密苏里州',
+        MT: '蒙大拿州', NE: '内布拉斯加州', NV: '内华达州', NH: '新罕布什尔州', NJ: '新泽西州',
+        NM: '新墨西哥州', NY: '纽约州', NC: '北卡罗来纳州', ND: '北达科他州', OH: '俄亥俄州',
+        OK: '俄克拉何马州', OR: '俄勒冈州', PA: '宾夕法尼亚州', RI: '罗得岛州', SC: '南卡罗来纳州',
+        SD: '南达科他州', TN: '田纳西州', TX: '得克萨斯州', UT: '犹他州', VT: '佛蒙特州',
+        VA: '弗吉尼亚州', WA: '华盛顿州', WV: '西弗吉尼亚州', WI: '威斯康星州', WY: '怀俄明州',
+      };
+
       async function loadBoundaryLayer(type) {
         if (boundaryLayers[type]) return boundaryLayers[type];
         if (!boundaryRequests[type]) {
@@ -840,10 +869,29 @@
                   : { color: '#2563eb', weight: 2, opacity: 0.85, fillColor: '#60a5fa', fillOpacity: 0.07 };
               boundaryLayers[type] = L.geoJSON(filteredData, {
                 style,
-                onEachFeature: type === 'metros' ? (feature, layer) => {
-                  const name = feature.properties?.BASENAME || feature.properties?.NAME;
-                  if (name) layer.bindTooltip(name, { sticky: true });
-                } : undefined,
+                onEachFeature: (feature, layer) => {
+                  if (type === 'metros') {
+                    const name = feature.properties?.BASENAME || feature.properties?.NAME;
+                    if (name) layer.bindTooltip(name, { sticky: true });
+                  } else if (type === 'states') {
+                    const code = feature.properties?.STUSPS;
+                    const englishName = feature.properties?.name;
+                    const chineseName = stateNamesZh[code];
+                    if (englishName && chineseName) {
+                      layer.bindTooltip(`${englishName} ${chineseName}`, {
+                        className: 'state-tooltip',
+                        sticky: true,
+                        direction: 'top',
+                        offset: [12, -8],
+                      });
+                    }
+                    layer.on('mouseover', () => {
+                      layer.setStyle({ color: '#92400e', weight: 2.2, fill: true, fillColor: '#f59e0b', fillOpacity: 0.16 });
+                      layer.bringToFront();
+                    });
+                    layer.on('mouseout', () => boundaryLayers.states.resetStyle(layer));
+                  }
+                },
               });
               return boundaryLayers[type];
             })
