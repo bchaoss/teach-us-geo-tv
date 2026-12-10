@@ -1,11 +1,4 @@
-<!doctype html>
-<html lang="zh-CN">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Lesson 1: 美国东北部 Northeast — 城市密度与经济走廊</title>
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-    <style>
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lesson 1: 美国东北部 — 城市密度与经济走廊</title><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""><style>
       :root {
         --bg: #faf6f0;
         --card: #fffdf9;
@@ -364,502 +357,25 @@
           margin-left: 0;
         }
       }
-    </style>
-  </head>
-  <body>
-    <main class="container">
-      <header>
-        <span class="badge">Teach · Lesson 1</span>
-        <h1>美国东北部 Northeast — 城市密度与经济走廊</h1>
-        <p class="muted">从 BosWash 城市群到内陆腹地：地形、港口、产业与交通网络</p>
-      </header>
-      <section class="section">
-        <h2>学习目标 (Learning Objectives)</h2>
-        <div class="objectives">
-          <div class="objective">
-            <strong>空间格局与尺度</strong><br />理解 Boston—Washington 城市群（BosWash
-            Megalopolis）的空间分布，以及沿海核心城市与 Scranton 等内陆城市的相对位置和距离。
-          </div>
-          <div class="objective">
-            <strong>自然地理与经济演化</strong
-            ><br />分析大西洋沿岸深水良港与阿巴拉契亚山脉地形，如何塑造从能源开采、港口贸易到金融、科研和联邦行政的经济走廊。
-          </div>
-          <div class="objective">
-            <strong>剧集时空映射</strong><br />通过 <em>FBI</em>、<em>Brooklyn Nine-Nine</em> 和
-            <em>The Office</em> 的剧情与空间设定，理解城市内部功能分区和跨城交通网络。
-          </div>
-        </div>
-      </section>
-      <section class="section">
-        <h2>1. 区域地图与核心城市定位</h2>
-        <p>
-          在北美经济地理版图中，美国东北部并非孤立城市的集合，而是一条高度连续的城市带。法国地理学家
-          Jean Gottmann 在 1961 年首次使用“大都市带”(Megalopolis) 一词，形容从 Boston 延伸至
-          Washington D.C. 的大西洋沿岸城市化区域。<sup><a href="#ref1">[1]</a></sup>
-        </p>
-        <div class="logic-grid">
-          <div class="logic-card">
-            <h3>空间范围</h3>
-            全长约 457 英里（735 公里），涵盖 Massachusetts、New York、New
-            Jersey、Pennsylvania、Maryland 等州及联邦特区。<sup><a href="#ref2">[2]</a></sup>
-          </div>
-          <div class="logic-card">
-            <h3>人口集聚</h3>
-            区域仅占美国陆地面积不到 2%，却聚集超过 5,300 万人口，约占全美总人口的
-            15%–17%；人口密度约每平方英里 946 人，全美平均约 80.5 人。<sup
-              ><a href="#ref2">[2]</a></sup
-            >
-          </div>
-          <div class="logic-card">
-            <h3>经济体量</h3>
-            区域 GDP 超过 5.2 万亿美元，接近全美经济总量的
-            20%；若视为独立经济体，规模位居世界前列。<sup
-              ><a href="#ref2">[2]</a><a href="#ref3">[3]</a></sup
-            >
-          </div>
-        </div>
-        <div class="visual-grid">
-          <div class="panel">
-            <div class="panel-title">互动地图：BosWash 与内陆腹地</div>
-            <div class="toolbar">
-              <button class="focus-btn active" data-focus="overview">城市群总览</button
-              ><button class="focus-btn" data-focus="ports">港口与腹地</button
-              ><button class="focus-btn" data-focus="industry">产业节点</button
-              ><button class="focus-btn" data-focus="transport">交通与基建</button>
-            </div>
-            <div class="toolbar">
-              <button id="view-region-btn" class="mini-btn active">聚焦东北部</button
-              ><button id="view-corridor-btn" class="mini-btn">沿走廊缩放</button
-              ><button id="open-map-window-btn" class="mini-btn">独立地图窗口 ↗</button>
-              <div class="boundary-controls">
-                <span class="boundary-label">边界</span
-                ><button class="boundary-btn" data-boundary="countries">国界</button
-                ><button class="boundary-btn" data-boundary="states">州界</button
-                ><button class="boundary-btn" data-boundary="metros">都会区</button>
-              </div>
-            </div>
-            <div id="leaflet-map"></div>
-            <p class="map-note">
-              点击地图城市或下方节点表格查看区位说明；切换主题可突出不同空间关系。边界图层默认关闭。
-            </p>
-          </div>
-          <div class="panel"><div id="detail-panel" class="detail-box"></div></div>
-        </div>
-        <div class="panel">
-          <div class="panel-title">核心城市与经济节点</div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>节点</th>
-                  <th>地理区位</th>
-                  <th>核心职能 / 经济联系</th>
-                  <th>剧集与空间锚点</th>
-                </tr>
-              </thead>
-              <tbody id="mapping-tbody"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-      <section class="section">
-        <h2>2. 自然地理如何塑造经济分工</h2>
-        <h3>2.1 沿海良港与冰川地貌：Boston 与 New York City</h3>
-        <ul class="prose">
-          <li>
-            <strong>沉降海岸与深水港：</strong
-            >更新世冰川作用与海平面上升，在大西洋沿岸塑造曲折海岸线和深水海湾。纽约港（Port of New
-            York and New Jersey）位于 Hudson River 河口，避风条件较好、航道深邃（主航道已疏浚至 50
-            英尺），是美国东海岸最大的集装箱门户，也是全美最繁忙的港口之一。<sup
-              ><a href="#ref4">[4]</a></sup
-            >
-          </li>
-          <li>
-            <strong>腹地通达性：</strong>相比受阿巴拉契亚山脉阻隔的其他东海岸港口，New York City
-            背靠 Hudson River Valley 这一天然低地通道，后来又通过 Erie Canal 连接 Great Lakes
-            和中西部内陆市场，降低货物运输成本，支撑其商业与金融地位。
-          </li>
-          <li>
-            <strong>知识密集型转型：</strong>Boston
-            同样依赖大西洋港口起家；在缺乏大宗资源腹地的条件下，逐渐将商业资本投入教育与科研。如今
-            Cambridge 的 Kendall Square 聚集 MIT、Harvard 及密集的生物医药研发机构。<sup
-              ><a href="#ref5">[5]</a></sup
-            >
-          </li>
-        </ul>
-        <h3>2.2 岭谷地形与能源腹地：Scranton 的兴衰</h3>
-        <ul class="prose">
-          <li>
-            <strong>地质禀赋：</strong>Scranton 位于 Pennsylvania
-            东北部阿巴拉契亚山脉的岭谷区（Ridge-and-Valley
-            Province），地下蕴藏丰富的无烟煤（Anthracite）矿床。<sup><a href="#ref6">[6]</a></sup>
-          </li>
-          <li>
-            <strong>地形壁垒与工程突破：</strong
-            >山脉与河谷大致呈东北—西南走向平行排列，早期阻碍煤炭向东海岸运输。1828 年建成的 Delaware
-            and Hudson Canal 全长约 108 英里，通过 108 座船闸翻越分水岭，将 Scranton
-            周边矿区煤炭运往 Hudson River，再供应 New York City 的工业与取暖需求。<sup
-              ><a href="#ref7">[7]</a></sup
-            >
-          </li>
-          <li>
-            <strong>产业演替：</strong>石油、天然气逐渐取代煤炭，制造业向低成本地区转移，Scranton
-            经历去工业化。<em>The Office</em> 中依赖传统办公耗材的 Dunder Mifflin
-            区域分支，映射传统中型企业面对大型连锁零售商与数字化浪潮时的困境。
-          </li>
-        </ul>
-        <h3>2.3 内陆腹地的多元转型：从煤钢工业到物流与医药</h3>
-        <div class="logic-grid">
-          <div class="logic-card">
-            <h3>Lehigh Valley：现代供应链与物流</h3>
-            <p>
-              以 Allentown、Bethlehem 和 Easton 为核心，位于 Scranton 以南约 60 英里，紧邻
-              I-78。Bethlehem 曾是 Bethlehem Steel 的所在地；凭借距纽约港约 60
-              英里、卡车单日往返可覆盖美国东北部及加拿大约 1
-              亿消费者的区位优势，如今转型为重要的电商仓储与多式联运中心，聚集 Amazon、Walmart
-              等大型履约中心。<sup><a href="#ref11">[11]</a><a href="#ref12">[12]</a></sup>
-            </p>
-          </div>
-          <div class="logic-card">
-            <h3>New Jersey 内陆带：医药制造集群</h3>
-            <p>
-              New Brunswick、Rahway 等地位于 New York City 与 Philadelphia 之间。这里借助 Northeast
-              Corridor
-              铁路与高速公路网络，兼具制造和实验室用地，并可共享纽约金融融资及费城、波士顿的医学临床资源，形成密集的制药企业集群。
-            </p>
-          </div>
-        </div>
-      </section>
-      <section class="section">
-        <h2>3. 剧集中的城市空间与区域联系</h2>
-        <h3>3.1 城市内部尺度：从曼哈顿权力核心到布鲁克林社区</h3>
-        <ul class="prose">
-          <li>
-            <strong>曼哈顿下城与联邦管辖权（<em>FBI</em>）：</strong>剧中 FBI 纽约外勤处位于
-            Manhattan Civic Center 的 26 Federal Plaza（现实建筑为 Jacob K. Javits Federal Office
-            Building），紧邻华尔街金融区与联邦法院，体现 New York City
-            作为全球经济中心与国家安全前哨的双重属性。<sup><a href="#ref8">[8]</a></sup>
-          </li>
-          <li>
-            <strong>外围行政区的社区肌理（<em>Brooklyn Nine-Nine</em>）：</strong>虚构第 99
-            分局参考现实中的 NYPD 第 78 分局，位于 Brooklyn 的 65 6th Avenue，周边包括 Park
-            Slope、Prospect Heights 和 Gowanus
-            Canal。这里体现外围行政区从工业仓储与工人社区向高密度、多元居住区转型的城市更新轨迹。<sup
-              ><a href="#ref9">[9]</a></sup
-            >
-          </li>
-        </ul>
-        <h3>3.2 跨城走廊尺度：Northeast Corridor 的通勤与联动</h3>
-        <ul class="prose">
-          <li>
-            <strong>空间距离与交通动脉：</strong>Boston 至 New York City 约 231 英里（372
-            公里），New York City 至 Washington D.C. 约 226 英里（364 公里）。I-95 与 Amtrak
-            Northeast Corridor 铁路贯通沿线，是全美最繁忙的客运通道。<sup
-              ><a href="#ref10">[10]</a></sup
-            >
-          </li>
-          <li>
-            <strong>时间距离压缩：</strong>Amtrak Acela 从 New York City 到 Washington D.C. 约需 2
-            小时 45 分至 3
-            小时。铁路在两城间的航空与铁路客运市场占据重要份额，使政策制定者、金融资本和科研人才得以高频往来。<sup
-              ><a href="#ref10">[10]</a></sup
-            >
-          </li>
-          <li>
-            <strong>核心与腹地的距离：</strong><em>The Office</em> 中总部位于
-            Manhattan，分公司位于约 120 英里外的 Scranton，驾车约 2 至 2.5
-            小时。两地直线距离不算遥远，但 Pocono Mountains
-            等地形与交通条件，强化沿海全球化大都市和内陆传统小城之间的经济节奏与文化反差。
-          </li>
-        </ul>
-        <h3>3.3 S&amp;P 500 巨头总部：沿海走廊的产业分工</h3>
-        <p>
-          截至 2026 年底，纽约州（47 家，其中 36 家集中于 Manhattan）、马萨诸塞州（20
-          家）、宾夕法尼亚州（17 家）、弗吉尼亚州（16 家）和康涅狄格州（16 家）合计占全美 S&amp;P
-          500 公司总部的五分之一以上。总部空间分布与各地核心资源高度相关。<sup
-            ><a href="#ref13">[13]</a></sup
-          >
-        </p>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>城市 / 都市圈</th>
-                <th>代表性企业</th>
-                <th>总部选址的地理与经济动因</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>New York City</strong><br />及周边三州区</td>
-                <td>
-                  JPMorgan Chase、Morgan Stanley、Mastercard（Purchase）、Johnson &amp; Johnson（New
-                  Brunswick）
-                </td>
-                <td>
-                  全球资本与市场定价权：靠近华尔街及外汇、证券交易生态，便于资本调度和高端专业服务协作。
-                </td>
-              </tr>
-              <tr>
-                <td><strong>Boston</strong><br />及大波士顿地区</td>
-                <td>Thermo Fisher Scientific、GE Vernova、Analog Devices</td>
-                <td>
-                  硬科技与生命科学：依托 MIT、Harvard
-                  的科研溢出，形成高校实验室、风险投资与科技企业总部的集群。
-                </td>
-              </tr>
-              <tr>
-                <td><strong>Washington D.C.</strong><br />及北弗吉尼亚</td>
-                <td>RTX Corporation、Boeing（Arlington）、General Dynamics</td>
-                <td>联邦采购与国防外交：靠近五角大楼、联邦部委及政府客户，利于政策和采购协作。</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <h3>3.4 当代热点与空间博弈（2025–2026）</h3>
-        <h4>北弗吉尼亚 Data Center Alley：AI 算力与资源瓶颈</h4>
-        <p>
-          Data Center Alley 位于 Washington D.C. 西侧约 30 英里的 Loudoun County，以 Ashburn
-          为核心。当地汇集 Google、Amazon AWS、Microsoft
-          等超大规模数据中心。其早期发展受跨大西洋海底光缆接入、土地条件和电价等因素影响；2025–2026
-          年 AI
-          训练推动算力扩张后，数据中心对电网和冷却水的需求引发社区、环保组织与基础设施政策之间的博弈，Virginia
-          也调整了针对超大电力用户的费率和税收评估机制。<sup
-            ><a href="#ref14">[14]</a>–<a href="#ref17">[17]</a></sup
-          >
-        </p>
-        <h4>Gateway Program：Northeast Corridor 的基建升级</h4>
-        <p>
-          连接 New Jersey 的 Newark 与 Manhattan Penn Station 的铁路区段，是 Northeast Corridor
-          的关键咽喉，长期受老旧隧道和开启桥制约。Portal North Bridge 横跨 Hackensack River，是
-          Gateway Program 的重要组成部分；课程资料记载其于 2026 年 11 月全面通车。与此同时，新
-          Hudson River 隧道及纽约、华盛顿主要车站的改造仍是走廊扩容的关键项目。<sup
-            ><a href="#ref18">[18]</a>–<a href="#ref20">[20]</a></sup
-          >
-        </p>
-      </section>
-      <section class="section">
-        <h2>4. 概念辨析：事实与常见误区</h2>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>常见误解 (Assumption)</th>
-                <th>地理与历史事实 (Verified Fact)</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>误区 1：</strong>BosWash 是一座行政上合并的超级城市。</td>
-                <td>
-                  它是多个独立大都市区在空间上连续蔓延形成的<strong>功能性城市群</strong>，各州和地方政府的税收、法律与基建标准仍然独立。
-                </td>
-              </tr>
-              <tr>
-                <td>
-                  <strong>误区 2：</strong><em>Brooklyn Nine-Nine</em> 的 99 分局位于 Manhattan。
-                </td>
-                <td>
-                  剧情设定与外景建筑均指向一河之隔的
-                  <strong>Brooklyn</strong>，代表纽约市外围人口大区。<sup
-                    ><a href="#ref9">[9]</a></sup
-                  >
-                </td>
-              </tr>
-              <tr>
-                <td><strong>误区 3：</strong>Scranton 的衰落仅仅因为造纸业过时。</td>
-                <td>
-                  造纸与办公用品是剧集叙事载体；现实经济转折还涉及 20
-                  世纪中叶<strong>无烟煤能源地位下降</strong>及传统铁路货运网络萎缩。<sup
-                    ><a href="#ref6">[6]</a><a href="#ref7">[7]</a></sup
-                  >
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-      <section class="section">
-        <h2>5. 知识巩固与深度思考 (Storage Strength Check)</h2>
-        <p>请尝试回答以下基于真实地理情境的问题，重点在于因果推理，而非死记硬背。</p>
-        <div id="quiz-container" class="quiz-grid"></div>
-      </section>
-      <section class="section panel">
-        <h2>参考文献与数据来源 (References)</h2>
-        <ol class="refs">
-          <li id="ref1">
-            Gottmann, Jean.
-            <em>Megalopolis: The Urbanized Northeastern Seaboard of the United States</em>.
-            Twentieth Century Fund, 1961.
-            <a
-              href="https://wikipedia.org/wiki/Northeast_megalopolis"
-              target="_blank"
-              rel="noopener"
-              >Northeast megalopolis</a
-            >.
-          </li>
-          <li id="ref2">
-            U.S. Census Bureau 与 Regional Plan Association 数据汇总，参见
-            <a
-              href="https://wikipedia.org/wiki/Northeast_megalopolis"
-              target="_blank"
-              rel="noopener"
-              >Northeast megalopolis</a
-            >（人口、密度与 GDP 统计）。
-          </li>
-          <li id="ref3">
-            <a href="https://bostonuncovered.com" target="_blank" rel="noopener"
-              >Boston Uncovered: Northeast Megalopolis Economic Output</a
-            >.
-          </li>
-          <li id="ref4">
-            Port Authority of New York and New Jersey：<a
-              href="https://njtpa.org/blog/port-of-ny-nj-volumes-continue-to-grow/"
-              target="_blank"
-              rel="noopener"
-              >Port volumes continue to grow</a
-            >；<a
-              href="https://www.panynj.gov/port/en/shipping/containers.html"
-              target="_blank"
-              rel="noopener"
-              >PANYNJ Containers Information</a
-            >.
-          </li>
-          <li id="ref5">
-            <a
-              href="https://visionlifesciences.com/insights/boston-biotech"
-              target="_blank"
-              rel="noopener"
-              >Boston Biotech, Cambridge &amp; Kendall Square</a
-            >；<a
-              href="https://www.hassellstudio.com/conversation/decoding-the-dna-of-innovation-lessons-from-kendall-square"
-              target="_blank"
-              rel="noopener"
-              >Decoding the DNA of Innovation</a
-            >.
-          </li>
-          <li id="ref6">
-            <a href="https://delawarehudson.org" target="_blank" rel="noopener"
-              >Delaware &amp; Hudson Transportation Heritage Council: A Brief History of the
-              D&amp;H</a
-            >.
-          </li>
-          <li id="ref7">
-            <a href="https://www.nps.gov" target="_blank" rel="noopener"
-              >National Park Service: Delaware &amp; Hudson Canal</a
-            >；<a
-              href="https://wikipedia.org/wiki/Delaware_and_Hudson_Canal"
-              target="_blank"
-              rel="noopener"
-              >Delaware and Hudson Canal</a
-            >.
-          </li>
-          <li id="ref8">
-            <a href="https://wikipedia.org/wiki/26_Federal_Plaza" target="_blank" rel="noopener"
-              >26 Federal Plaza</a
-            >；<a href="https://fbi.fandom.com" target="_blank" rel="noopener"
-              >FBI New York Field Office reference</a
-            >.
-          </li>
-          <li id="ref9">
-            <a href="https://untappedcities.com" target="_blank" rel="noopener"
-              >Untapped New York: The Real NYC Police Station Used as the Brooklyn Nine-Nine
-              Precinct</a
-            >.
-          </li>
-          <li id="ref10">
-            <a href="https://en.wikipedia.org/wiki/Acela" target="_blank" rel="noopener"
-              >Wikipedia: Acela</a
-            >（东北走廊里程、服务与市场资料）。
-          </li>
-          <li id="ref11">
-            <a
-              href="https://www.city-journal.org/article/the-supply-chain-empire"
-              target="_blank"
-              rel="noopener"
-              >City Journal: The Supply-Chain Empire (Lehigh Valley)</a
-            >；<a
-              href="https://www.trammellcrow.com/projects/lehigh-valley-trade-center"
-              target="_blank"
-              rel="noopener"
-              >Lehigh Valley Trade Center</a
-            >.
-          </li>
-          <li id="ref12">
-            <a
-              href="https://www.supplychaindive.com/news/lehigh-valley-how-to-become-logistics-hub-4-steps/510153/"
-              target="_blank"
-              rel="noopener"
-              >Supply Chain Dive: How to become the next big logistics hub</a
-            >.
-          </li>
-          <li id="ref13">
-            <a
-              href="https://www.atlasbig.com/finance/sp-500-companies-headquarters-map"
-              target="_blank"
-              rel="noopener"
-              >AtlasBig: S&amp;P 500 Companies on the Map: Headquarters by State and City</a
-            >（课程资料统计口径截至 2026 年第四季度）。
-          </li>
-          <li id="ref14">
-            <a
-              href="https://www.digitalrealty.com/resources/blog/northern-virginia-ashburn-data-centers"
-              target="_blank"
-              rel="noopener"
-              >Digital Realty: Data Center Alley</a
-            >.
-          </li>
-          <li id="ref15">
-            <a
-              href="https://www.hstoday.us/subject-matter-areas/critical-infrastructure/northern-virginias-data-center-alley-equates-to-70-of-global-internet-traffic/"
-              target="_blank"
-              rel="noopener"
-              >HSToday: Northern Virginia’s Data Center Alley</a
-            >.
-          </li>
-          <li id="ref16">
-            <a
-              href="https://virginiamercury.com/2026/07/06/how-virginia-became-the-worlds-data-center-capital-and-how-its-going/"
-              target="_blank"
-              rel="noopener"
-              >Virginia Mercury: How Virginia became the world's data center capital</a
-            >.
-          </li>
-          <li id="ref17">
-            <a href="https://www.bbc.com/news/articles/c93dnnxewdvo" target="_blank" rel="noopener"
-              >BBC News: Life next to 199 data centres</a
-            >.
-          </li>
-          <li id="ref18">
-            <a href="https://amtraknewera.com/gateway/" target="_blank" rel="noopener"
-              >Amtrak New Era: Gateway Program</a
-            >.
-          </li>
-          <li id="ref19">
-            <a
-              href="https://njbiz.com/portal-north-bridge-new-jersey-full-service-2-3b-project/"
-              target="_blank"
-              rel="noopener"
-              >NJBIZ: Portal North Bridge enters full service</a
-            >.
-          </li>
-          <li id="ref20">
-            <a
-              href="https://commercialobserver.com/2026/04/trump-northeast-corridor-rail-investments-amtrak/"
-              target="_blank"
-              rel="noopener"
-              >Commercial Observer: Northeast Corridor rail investments</a
-            >.
-          </li>
-        </ol>
-        <p class="muted">
-          注：本课保留原始资料中的统计口径与时间标注；数据会随统计范围和发布日期变化。
-        </p>
-      </section>
-    </main>
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-    <script src="../config.local.js"></script>
-    <script>
+    
+.story-lead{padding:24px 26px;margin-bottom:22px}.story-lead h2{font-size:1.35rem;line-height:1.45;margin:5px 0 12px}.story-lead p{max-width:980px}.eyebrow{color:var(--accent);font-size:.76rem;font-weight:700;letter-spacing:.04em;margin:0 0 5px;text-transform:uppercase}.story-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.story-card{margin:0}.story-card h3{margin-top:4px}.takeaway{border-left:3px solid var(--accent);padding:8px 12px;background:#f5efe4;border-radius:4px}.question-panel{background:#f5efe4}.fact-strip{margin:14px 0 24px;padding:12px 16px;border-left:3px solid var(--accent);background:#f5efe4;border-radius:6px;font-size:.9rem}.flow-line{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:22px 0}.flow-line span{background:#f5efe4;border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-weight:600}.flow-line b{color:var(--accent);font-size:.8rem}.references{font-size:.84rem}.map-window{padding:10px}.map-window .container{max-width:none}@media(max-width:760px){.story-grid{grid-template-columns:1fr}.story-lead{padding:18px}.flow-line{gap:6px}}
+</style></head><body><main class="container">
+<header><span class="badge">Teach · Lesson 1</span><h1>美国东北部：一条城市带，几种不同的经济命运</h1><p class="muted">从《The Office》的 Scranton 出发，沿大西洋海岸看到 Boston、New York 和 Washington。</p></header>
+<section class="section"><div class="panel story-lead"><p class="eyebrow">先从一件熟悉的事开始</p><h2>为什么 Scranton 离纽约不算远，经济节奏却像另一个世界？</h2><p>《The Office》里的 Dunder Mifflin 总部在纽约，分公司在 Scranton。两地约相距 120 英里，开车两小时多。地图上看，它们属于同一个东北部区域；但纽约连接全球资本、港口和总部经济，Scranton 曾经依靠无烟煤和铁路成长。距离没有把它们变成同一种城市。</p><p>这节课沿着这条反差往外走：先看城市如何排成一条带，再看港口、山脉和交通怎样决定谁能连接市场，最后看看今天的企业和新产业又落在哪里。</p></div></section>
+<section class="section"><h2>先把这些地方放到地图上</h2><p>Boston、New York、Philadelphia、Baltimore 和 Washington D.C. 并不是一座行政上合并的超级城市。它们连同周边城镇形成连续的城市化走廊，常被称为 <strong>BosWash Megalopolis</strong>。Scranton、Lehigh Valley 和 New Jersey 内陆节点则提醒我们：东北部不只有海岸线，沿海核心背后还有广阔腹地。</p>
+<div class="visual-grid"><div class="panel"><div class="panel-title">互动地图：沿海核心与内陆腹地</div><div class="toolbar"><button class="focus-btn active" data-focus="overview" type="button">城市群总览</button><button class="focus-btn" data-focus="ports" type="button">港口与腹地</button><button class="focus-btn" data-focus="industry" type="button">产业节点</button><button class="focus-btn" data-focus="transport" type="button">交通与基建</button></div><div class="toolbar"><button id="view-region-btn" class="mini-btn active" type="button">聚焦东北部</button><button id="view-corridor-btn" class="mini-btn" type="button">沿走廊缩放</button><button id="open-map-window-btn" class="mini-btn" type="button">独立地图窗口 ↗</button><div class="boundary-controls"><span class="boundary-label">边界</span><button class="boundary-btn" data-boundary="countries" type="button">国界</button><button class="boundary-btn" data-boundary="states" type="button">州界</button><button class="boundary-btn" data-boundary="metros" type="button">都会区</button></div></div><div id="leaflet-map"></div><p class="map-note">切换主题观察不同联系，点击城市点位查看它的产业角色、剧集锚点和空间距离。</p></div><div class="panel"><div id="detail-panel" class="detail-box"></div></div></div>
+<div class="panel"><div class="panel-title">地图上的节点</div><div class="table-wrap"><table><thead><tr><th>节点</th><th>地理区位</th><th>核心职能</th><th>剧集 / 现实锚点</th></tr></thead><tbody id="mapping-tbody"></tbody></table></div></div><div class="fact-strip"><strong>看尺度：</strong>Boston 到 New York 约 231 英里（372 公里），New York 到 Washington D.C. 约 226 英里（364 公里）。高频铁路、公路和密集市场让这些城市成为一条经济走廊。</div></section>
+<section class="section"><h2>同样靠海，为什么纽约长成了金融与贸易中心？</h2><div class="story-grid"><article class="panel story-card"><p class="eyebrow">港口不只看海岸</p><h3>New York：港口背后还有一条通往内陆的路</h3><p>纽约港位于 Hudson River 河口，拥有适合大型船舶停靠的深水港条件。真正拉开差距的，是 Hudson River Valley 这条天然低地通道，以及后来连接 Great Lakes 的 Erie Canal。</p><p>阿巴拉契亚山脉让不少东海岸港口与内陆市场之间的运输更困难；纽约却能沿河谷向北和向西连接五大湖与中西部。港口因此不只是海边的一个点，而是庞大内陆市场的门户。</p><p class="takeaway">地理逻辑：港口优势 = 海上可达性 + 腹地通达性。</p></article><article class="panel story-card"><p class="eyebrow">另一条转型路径</p><h3>Boston：从海港商业到知识密集型产业</h3><p>Boston 同样是大西洋沿岸港口城市，但今天更醒目的优势来自教育、科研和医疗创新。查尔斯河对岸的 Cambridge 聚集 MIT、Harvard，Kendall Square 则形成生命科学和生物医药研发集群。</p><p>早期商业积累、大学和科研机构相互强化，让 Boston 不必依靠大宗资源腹地，也能在全球经济中找到位置。</p><p class="takeaway">对比纽约：一个以港口—腹地网络扩大市场，一个以高校—实验室—资本形成创新生态。</p></article></div><div class="panel question-panel"><strong>想一想：</strong>如果一个港口天然条件很好，但背后被山脉阻隔、缺少低成本的内陆运输通道，它能否成为全国性的贸易中心？</div></section>
+<section class="section"><h2>Scranton 的煤从哪里来，又是怎样运出去的？</h2><div class="visual-grid"><div class="panel"><p>Scranton 位于 Pennsylvania 东北部的山地河谷。这里的无烟煤曾是工业和城市供暖的重要能源，但煤矿在山里，主要消费市场却在沿海。资源丰富不代表生意自然成立，关键是如何跨过地形，把煤运到买家手里。</p><p>1828 年开始建设的 Delaware and Hudson Canal 等运输工程，把矿区接入 Hudson River 运输网络，煤炭得以送往纽约市场。运河、船闸和铁路并非地图上的装饰，它们改变了资源能够到达的市场范围。</p><p>后来石油、天然气取代煤炭，传统铁路货运和制造业也衰退，Scranton 失去了原有的产业支柱。《The Office》把一家传统纸业分公司的日常放在这里，呈现旧工业区域转型中的地方经济。</p></div><div class="panel"><div class="panel-title">从资源到市场：一条运输链</div><div class="flow-line"><span>Scranton 煤矿</span><b>山地运输工程</b><span>Hudson River</span><b>水运 / 铁路</b><span>New York 市场</span></div><p class="muted">关键不是“有煤”，而是能否以可承受的成本，把煤接入消费市场。</p></div></div>
+<div class="panel"><h3>内陆并没有停在煤钢时代</h3><div class="story-grid"><div><h4>Lehigh Valley：物流走廊</h4><p>Allentown、Bethlehem 和 Easton 曾依赖钢铁与重工业，如今借助 I-78、靠近纽约港和东北部消费市场的区位，发展大型仓储、履约中心和多式联运。</p></div><div><h4>New Jersey 内陆带：制药集群</h4><p>New Brunswick、Rahway 一带处于纽约与 Philadelphia 之间，既能接入东北走廊和高速公路，也能共享金融、临床研究和人才网络，形成医药企业集聚。</p></div></div></div></section>
+<section class="section"><h2>同一座纽约，也有不同的城市空间</h2><div class="story-grid"><article class="panel story-card"><p class="eyebrow">FBI · Manhattan</p><h3>26 Federal Plaza：联邦权力与金融核心相邻</h3><p><em>FBI</em> 将纽约外勤处放在 Manhattan 下城。现实中的 26 Federal Plaza 位于 Civic Center，靠近联邦法院、市政机构和金融区。纽约既是全球经济中心，也是联邦执法和国家安全网络的重要节点。</p></article><article class="panel story-card"><p class="eyebrow">Brooklyn Nine-Nine · Brooklyn</p><h3>从曼哈顿跨过河，城市肌理就变了</h3><p><em>Brooklyn Nine-Nine</em> 的虚构 99 分局设在 Brooklyn。剧集空间从曼哈顿的金融与行政核心转向社区街区、住宅和旧工业水道，呈现同一大都市内部不同的土地利用和生活尺度。</p></article></div><div class="panel"><h3>从城市走廊到企业总部：谁把总部放在这里？</h3><p>New York 都市圈聚集 JPMorgan Chase、Morgan Stanley 等金融机构；Boston 周边有 Thermo Fisher Scientific、GE Vernova 和 Analog Devices 等科技与生命科学企业；北弗吉尼亚则聚集 RTX、General Dynamics 等与国防和联邦采购联系紧密的企业。总部选址反映的不只是城市名气，也包括客户、人才、资本和政府采购的空间邻近性。</p><p class="muted">企业总部不一定都在城市行政边界内；Purchase、New Brunswick、Arlington 等郊区节点同样属于更大的都市经济圈。</p></div></section>
+<section class="section"><h2>今天的东北部：算力和铁路都在争夺空间</h2><div class="story-grid"><article class="panel story-card"><p class="eyebrow">Northern Virginia · Data Center Alley</p><h3>数据中心为什么集中在 Ashburn？</h3><p>Washington D.C. 西侧的 Loudoun County，尤其 Ashburn，形成大型数据中心集群。这里靠近互联网骨干网络和跨大西洋通信线路，也能接入北弗吉尼亚的电力与土地资源。AI 算力需求增长后，数据中心扩张开始与电网容量、冷却用水、土地使用和居民生活发生冲突。</p><p class="takeaway">数字经济并不“没有地理”：网络节点、电力和冷却条件都必须落在具体地点。</p></article><article class="panel story-card"><p class="eyebrow">Newark—Manhattan · Gateway Program</p><h3>一段隧道，为什么会影响整条走廊？</h3><p>New Jersey 与 Manhattan 之间跨越 Hudson River 的铁路通道，是 Northeast Corridor 的关键瓶颈。Gateway Program 通过新隧道和相关铁路设施扩充跨河能力；Portal North Bridge 则是走廊上另一项重要工程。交通基础设施的局部故障，可能沿高频网络放大成区域性延误。</p><p class="takeaway">城市群越紧密，关键通道越重要；连通性既是优势，也是系统性风险。</p></article></div></section>
+<section class="section"><h2>三个容易混淆的地方</h2><div class="panel"><p><strong>BosWash 不是一座超级行政城市。</strong>它是多个独立都市区连续扩展形成的功能性城市群，各州和地方政府仍分别管理税收、法律与基础设施。</p><p><strong>Brooklyn 不是 Manhattan。</strong>《Brooklyn Nine-Nine》的 99 分局属于 Brooklyn 的剧情空间，不应因纽约市警察总部镜头就把它放到曼哈顿。</p><p><strong>Scranton 的衰落不只是纸业衰落。</strong>无烟煤能源地位下降、铁路货运和传统制造业萎缩，才是理解其长期转型的关键背景。</p></div></section>
+<section class="section"><h2>用地理推理，而不是背答案</h2><p class="muted">选一个答案后查看解释。重点是把自然条件、交通网络和经济结果连起来。</p><div id="quiz-container" class="quiz-grid"></div></section>
+<section class="section references"><h2>资料与延伸阅读</h2><p><a href="https://en.wikipedia.org/wiki/Northeast_megalopolis" target="_blank" rel="noreferrer">Northeast megalopolis</a> · <a href="https://www.panynj.gov/port/en/shipping/containers.html" target="_blank" rel="noreferrer">Port Authority: Port of New York and New Jersey</a> · <a href="https://www.nps.gov/" target="_blank" rel="noreferrer">National Park Service</a> · <a href="https://www.amtrak.com/northeast-corridor" target="_blank" rel="noreferrer">Amtrak Northeast Corridor</a> · <a href="https://www.gatewayprogram.org/" target="_blank" rel="noreferrer">Gateway Program</a> · <a href="https://www.digitalrealty.com/resources/blog/northern-virginia-ashburn-data-centers" target="_blank" rel="noreferrer">Data Center Alley</a>.</p><p class="muted">统计数字、企业名单和工程进度具有时点性，应以最新官方来源为准。</p></section>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script><script src="../config.local.js"></script>
+
       const places = [
         {
           id: 'boston',
@@ -1385,19 +901,25 @@
       }
       function setupPopup() {
         document.body.classList.add('map-window');
-        document.querySelector('header').style.display = 'none';
-        document
-          .querySelectorAll('.container>.section,.container>.panel')
-          .forEach((el) => (el.style.display = 'none'));
         const grid = document.querySelector('.visual-grid');
+        const mapSection = grid.closest('.section');
+        document.querySelector('header').style.display = 'none';
+        document.querySelectorAll('.section').forEach((el) => {
+          if (el !== mapSection) el.style.display = 'none';
+        });
+        Array.from(mapSection.children).forEach((el) => {
+          if (el !== grid) el.style.display = 'none';
+        });
         grid.style.display = 'block';
         grid.style.margin = '0';
+        grid.style.gridTemplateColumns = '1fr';
         const mapPanel = grid.querySelector('.panel');
-        mapPanel.style.height = 'calc(100vh - 16px)';
+        mapPanel.style.height = 'calc(100vh - 24px)';
         mapPanel.style.margin = '0';
-        mapPanel.querySelector('#leaflet-map').style.height = 'calc(100vh - 115px)';
+        mapPanel.querySelector('#leaflet-map').style.height = 'calc(100vh - 125px)';
         grid.querySelector('#detail-panel').closest('.panel').style.display = 'none';
         document.title = 'Lesson 1 · 美国东北部互动地图';
+        setTimeout(() => map.invalidateSize(), 100);
       }
       function setupControls() {
         document
@@ -1505,3 +1027,4 @@
     </script>
   </body>
 </html>
+</body></html>
