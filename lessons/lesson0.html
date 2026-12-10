@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Lesson 0: 北美城市坐标与经济地理版图</title>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+    <link rel="stylesheet" href="../src/map.css" />
     <style>
       :root {
         --bg: #faf6f0;
@@ -163,64 +164,21 @@
         font-weight: 600;
       }
 
-      .boundary-controls {
-        display: inline-flex;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 5px;
-        margin-left: auto;
-      }
+      
 
-      .boundary-label {
-        color: var(--muted);
-        font-size: 0.72rem;
-        margin-right: 2px;
-      }
+      
 
-      .boundary-btn {
-        padding: 4px 8px;
-        border: 1px solid var(--border);
-        border-radius: 6px;
-        background: var(--card);
-        color: var(--muted);
-        font-size: 0.74rem;
-        cursor: pointer;
-      }
+      
 
-      .boundary-btn.active {
-        color: #fffdf9;
-        background: #57534e;
-        border-color: #57534e;
-      }
+      
 
-      .boundary-btn:focus-visible {
-        outline: 2px solid var(--accent);
-        outline-offset: 2px;
-      }
+      
 
-      #leaflet-map {
-        width: 100%;
-        height: 450px;
-        border-radius: 10px;
-        border: 1px solid var(--border);
-        z-index: 1;
-      }
+      
 
-      .state-tooltip {
-        background: #fffdf9;
-        border: 1px solid #a8a29e;
-        border-radius: 4px;
-        box-shadow: 0 1px 4px rgb(0 0 0 / 14%);
-        color: #292524;
-        font-size: 11px;
-        font-weight: 600;
-        padding: 3px 6px;
-        white-space: nowrap;
-      }
+      
 
-      .state-tooltip::before {
-        display: none;
-      }
+      
 
       .city-tooltip {
         background: transparent;
@@ -500,7 +458,7 @@
               <button class="boundary-btn" data-boundary="metros" type="button" aria-pressed="false">都会区</button>
             </div>
           </div>
-          <div id="leaflet-map"></div>
+          <div id="leaflet-map" class="shared-map"></div>
         </div>
 
         <div class="panel">
@@ -588,12 +546,12 @@
       </div>
     </div>
 
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-
     <script src="../config.local.js"></script>
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 
-    <script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <script type="module">
+      import { createMap } from "../src/map.js";
+      const L = window.L;
       const geoData = [
         {
           id: 'stjohns',
@@ -793,229 +751,14 @@
       let map;
       let overlaysGroup;
       let portsGroup;
-      let applyingRemoteState = false;
-
-      const isMapWindow = new URLSearchParams(window.location.search).get('mapWindow') === '1';
-      const mapChannel = new BroadcastChannel('north-america-learning-map');
-      const windowRole = isMapWindow ? 'popup' : 'main';
-
-      const boundaryVisibility = { countries: false, states: false, metros: false };
-      const boundaryLayers = {};
-      const boundaryRequests = {};
-
-      const boundarySources = {
-        countries: 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_boundary_lines_land.geojson',
-      };
-
-      const stateSource = 'https://raw.githubusercontent.com/EricDalnas/leaflet.us-states/main/src/us-states.geojson';
-
-      const metroQuery = new URL('https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_Current/MapServer/93/query');
-      metroQuery.search = new URLSearchParams({
-        where: ["BASENAME LIKE '%Boston%'", "BASENAME LIKE '%New York%'", "BASENAME LIKE '%Scranton%'", "BASENAME LIKE '%Washington%'", "BASENAME LIKE '%Chicago%'", "BASENAME LIKE '%Seattle%'", "BASENAME LIKE '%San Francisco%'", "BASENAME LIKE '%Los Angeles%'"] .join(' OR '),
-        outFields: 'BASENAME,NAME,GEOID',
-        returnGeometry: 'true',
-        outSR: '4326',
-        f: 'geojson',
-      }).toString();
-
-      function updateBoundaryButtons() {
-        document.querySelectorAll('[data-boundary]').forEach((button) => {
-          const active = Boolean(boundaryVisibility[button.dataset.boundary]);
-          button.classList.toggle('active', active);
-          button.setAttribute('aria-pressed', String(active));
-        });
-      }
-
-      function isLessonMetro(feature) {
-        const name = (feature.properties?.BASENAME || feature.properties?.NAME || '').toLowerCase();
-        return ['boston', 'new york', 'scranton', 'washington', 'chicago', 'seattle', 'san francisco', 'los angeles'].some((city) => name.includes(city));
-      }
-
-      const stateNamesZh = {
-        AL: '阿拉巴马州', AK: '阿拉斯加州', AZ: '亚利桑那州', AR: '阿肯色州', CA: '加利福尼亚州',
-        CO: '科罗拉多州', CT: '康涅狄格州', DE: '特拉华州', FL: '佛罗里达州', GA: '佐治亚州',
-        HI: '夏威夷州', ID: '爱达荷州', IL: '伊利诺伊州', IN: '印第安纳州', IA: '艾奥瓦州',
-        KS: '堪萨斯州', KY: '肯塔基州', LA: '路易斯安那州', ME: '缅因州', MD: '马里兰州',
-        MA: '马萨诸塞州', MI: '密歇根州', MN: '明尼苏达州', MS: '密西西比州', MO: '密苏里州',
-        MT: '蒙大拿州', NE: '内布拉斯加州', NV: '内华达州', NH: '新罕布什尔州', NJ: '新泽西州',
-        NM: '新墨西哥州', NY: '纽约州', NC: '北卡罗来纳州', ND: '北达科他州', OH: '俄亥俄州',
-        OK: '俄克拉何马州', OR: '俄勒冈州', PA: '宾夕法尼亚州', RI: '罗得岛州', SC: '南卡罗来纳州',
-        SD: '南达科他州', TN: '田纳西州', TX: '得克萨斯州', UT: '犹他州', VT: '佛蒙特州',
-        VA: '弗吉尼亚州', WA: '华盛顿州', WV: '西弗吉尼亚州', WI: '威斯康星州', WY: '怀俄明州',
-      };
-
-      async function loadBoundaryLayer(type) {
-        if (boundaryLayers[type]) return boundaryLayers[type];
-        if (!boundaryRequests[type]) {
-          const url = type === 'metros' ? metroQuery.toString() : type === 'states' ? stateSource : boundarySources[type];
-          boundaryRequests[type] = fetch(url)
-            .then((response) => {
-              if (!response.ok) throw new Error('HTTP ' + response.status);
-              return response.json();
-            })
-            .then((data) => {
-              if (data.error) throw new Error(data.error.message || 'Census query failed');
-              if (!Array.isArray(data.features)) throw new Error('Boundary service returned no GeoJSON features');
-              const features = type === 'metros'
-                ? data.features.filter(isLessonMetro)
-                : type === 'states'
-                  ? data.features.filter((feature) => !['AK', 'HI', 'PR'].includes(feature.properties?.STUSPS))
-                  : data.features;
-              const filteredData = { ...data, features };
-              const style = type === 'countries'
-                ? { color: '#57534e', weight: 1.5, opacity: 0.8 }
-                : type === 'states'
-                  ? { color: '#b45309', weight: 1.1, opacity: 0.75, fill: false }
-                  : { color: '#2563eb', weight: 2, opacity: 0.85, fillColor: '#60a5fa', fillOpacity: 0.07 };
-              boundaryLayers[type] = L.geoJSON(filteredData, {
-                style,
-                onEachFeature: (feature, layer) => {
-                  if (type === 'metros') {
-                    const name = feature.properties?.BASENAME || feature.properties?.NAME;
-                    if (name) layer.bindTooltip(name, { sticky: true });
-                  } else if (type === 'states') {
-                    const code = feature.properties?.STUSPS;
-                    const englishName = feature.properties?.name;
-                    const chineseName = stateNamesZh[code];
-                    if (englishName && chineseName) {
-                      layer.bindTooltip(`${englishName} ${chineseName}`, {
-                        className: 'state-tooltip',
-                        sticky: true,
-                        direction: 'top',
-                        offset: [12, -8],
-                      });
-                    }
-                    layer.on('mouseover', () => {
-                      layer.setStyle({ color: '#92400e', weight: 2.2, fill: true, fillColor: '#f59e0b', fillOpacity: 0.16 });
-                      layer.bringToFront();
-                    });
-                    layer.on('mouseout', () => boundaryLayers.states.resetStyle(layer));
-                  }
-                },
-              });
-              return boundaryLayers[type];
-            })
-            .catch((error) => {
-              delete boundaryRequests[type];
-              boundaryVisibility[type] = false;
-              updateBoundaryButtons();
-              console.error('Failed to load ' + type + ' boundary layer:', error);
-              throw error;
-            });
-        }
-        return boundaryRequests[type];
-      }
-
-      async function renderBoundaryLayers() {
-        for (const type of Object.keys(boundaryVisibility)) {
-          if (!boundaryVisibility[type]) {
-            if (boundaryLayers[type] && map.hasLayer(boundaryLayers[type])) map.removeLayer(boundaryLayers[type]);
-            continue;
-          }
-          try {
-            const layer = await loadBoundaryLayer(type);
-            if (boundaryVisibility[type] && !map.hasLayer(layer)) layer.addTo(map);
-          } catch (error) {
-            // The failed layer is reset by loadBoundaryLayer; other layers remain usable.
-          }
-        }
-      }
-
-      function getMapState() {
-        const center = map.getCenter();
-        return {
-          type: 'map-state',
-          source: windowRole,
-          center: [center.lat, center.lng],
-          zoom: map.getZoom(),
-          selectedCityId,
-          showRefPorts,
-          boundaryVisibility: { ...boundaryVisibility },
-        };
-      }
-
-      function broadcastMapState() {
-        if (!map || applyingRemoteState) return;
-        mapChannel.postMessage(getMapState());
-      }
+      let sharedMap;
+      let isMapWindow = false;
 
       function updatePortsButton() {
         const portsBtn = document.getElementById('toggle-ports-btn');
         if (!portsBtn) return;
         portsBtn.classList.toggle('active', showRefPorts);
         portsBtn.textContent = `重要城市/港口: ${showRefPorts ? '开' : '关'}`;
-      }
-
-      function applyMapState(state) {
-        if (!state || state.type !== 'map-state' || state.source === windowRole) return;
-
-        applyingRemoteState = true;
-
-        if (geoData.some((item) => item.id === state.selectedCityId)) {
-          selectedCityId = state.selectedCityId;
-        }
-        if (typeof state.showRefPorts === 'boolean') {
-          showRefPorts = state.showRefPorts;
-        }
-        if (state.boundaryVisibility && typeof state.boundaryVisibility === 'object') {
-          Object.keys(boundaryVisibility).forEach((type) => {
-            if (typeof state.boundaryVisibility[type] === 'boolean') {
-              boundaryVisibility[type] = state.boundaryVisibility[type];
-            }
-          });
-        }
-        if (Array.isArray(state.center) && Number.isFinite(state.zoom)) {
-          map.setView(state.center, state.zoom, { animate: false });
-        }
-
-        renderMapOverlays();
-        renderBoundaryLayers();
-        updateBoundaryButtons();
-        updatePortsButton();
-      updateBoundaryButtons();
-
-        if (!isMapWindow) {
-          renderDetailPanel();
-          const activeFilter =
-            document.querySelector('.filter-btn.active')?.dataset.filter || 'all';
-          renderTable(activeFilter);
-        }
-
-        applyingRemoteState = false;
-      }
-
-      mapChannel.addEventListener('message', (event) => {
-        const message = event.data;
-        if (message?.type === 'request-map-state' && windowRole === 'main') {
-          mapChannel.postMessage(getMapState());
-        } else if (message?.type === 'map-state') {
-          applyMapState(message);
-        }
-      });
-
-      function initMap() {
-        map = L.map('leaflet-map', {
-          center: [39.5, -96.5],
-          zoom: 4,
-          minZoom: 2,
-          maxZoom: 12,
-        });
-
-        const cartoKey = window.CARTO_KEY || '';
-
-        L.tileLayer(
-          `https://basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}.png?key=${cartoKey}`,
-          {
-            attribution: '&copy; OpenStreetMap &copy; CARTO',
-            maxZoom: 19,
-          },
-        ).addTo(map);
-
-        overlaysGroup = L.layerGroup().addTo(map);
-        portsGroup = L.layerGroup().addTo(map);
-
-        map.on('moveend', broadcastMapState);
-        renderMapOverlays();
       }
 
       function renderMapOverlays() {
@@ -1123,29 +866,17 @@
           renderTable(activeFilter);
         }
 
-        broadcastMapState();
+        sharedMap.broadcastState();
       }
 
       function setMapView(center, zoom, label) {
-        map.setView(center, zoom);
+        sharedMap.setView(center, zoom);
         const statusEl = document.getElementById('map-status');
         if (statusEl) statusEl.textContent = `视图: ${label}`;
-        broadcastMapState();
       }
 
       function openMapWindow() {
-        const url = new URL(window.location.href);
-        url.searchParams.set('mapWindow', '1');
-
-        const popup = window.open(
-          url.toString(),
-          'northAmericaMapWindow',
-          'popup=yes,width=1200,height=850',
-        );
-
-        if (!popup) {
-          alert('浏览器阻止了弹出窗口，请允许此网站打开弹出窗口后重试。');
-        }
+        sharedMap.openMapWindow();
       }
 
       function setupMapWindowLayout() {
@@ -1212,20 +943,11 @@
           showRefPorts = !showRefPorts;
           updatePortsButton();
           renderMapOverlays();
-          broadcastMapState();
+          sharedMap.broadcastState();
         });
 
         openMapWindowBtn?.addEventListener('click', openMapWindow);
 
-        document.querySelectorAll('[data-boundary]').forEach((button) => {
-          button.addEventListener('click', () => {
-            const type = button.dataset.boundary;
-            boundaryVisibility[type] = !boundaryVisibility[type];
-            updateBoundaryButtons();
-            renderBoundaryLayers();
-            broadcastMapState();
-          });
-        });
 
         document.querySelectorAll('.filter-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
@@ -1278,21 +1000,49 @@
         });
       }
 
+      sharedMap = createMap({
+        elementId: 'leaflet-map',
+        cartoKey: window.CARTO_KEY || '',
+        center: [39.5, -96.5],
+        zoom: 4,
+        minZoom: 2,
+        maxZoom: 12,
+        metroNames: ['Boston', 'New York', 'Scranton', 'Washington', 'Chicago', 'Seattle', 'San Francisco', 'Los Angeles'],
+        channelName: 'north-america-learning-map',
+        popupName: 'northAmericaMapWindow',
+        getLessonState: () => ({ selectedCityId, showRefPorts }),
+        applyLessonState: (state) => {
+          if (geoData.some((item) => item.id === state.selectedCityId)) {
+            selectedCityId = state.selectedCityId;
+          }
+          if (typeof state.showRefPorts === 'boolean') {
+            showRefPorts = state.showRefPorts;
+          }
+          renderMapOverlays();
+          updatePortsButton();
+          if (!isMapWindow) {
+            renderDetailPanel();
+            const activeFilter =
+              document.querySelector('.filter-btn.active')?.dataset.filter || 'all';
+            renderTable(activeFilter);
+          }
+        },
+      });
+      map = sharedMap.map;
+      isMapWindow = sharedMap.isMapWindow;
+      overlaysGroup = L.layerGroup().addTo(map);
+      portsGroup = L.layerGroup().addTo(map);
+
       if (isMapWindow) setupMapWindowLayout();
 
       setupControls();
-      initMap();
+      renderMapOverlays();
       updatePortsButton();
 
       if (!isMapWindow) {
         renderDetailPanel();
         renderTable();
         renderQuiz();
-      } else {
-        mapChannel.postMessage({ type: 'request-map-state', source: 'popup' });
-        window.addEventListener('beforeunload', () => {
-          mapChannel.postMessage({ type: 'map-window-closed', source: 'popup' });
-        });
       }
     </script>
   </body>
