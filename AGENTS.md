@@ -21,6 +21,7 @@ This section serves as the project's mission. Do not ask the user to restate the
 - Follow `.agents/skills/teach`.
 - Prioritize geographic accuracy and reliable sources.
 - Connect teaching to iconic plotlines from the shows and their relevant geographic context.
+- Connect economic geography to real-world S&P 500 headquarters distribution and current business, infrastructure, or industry news, not only TV plotlines.
 - Distinguish verified facts from assumptions.
 - Prioritize understanding over memorization.
 - Teach in Chinese while retaining English names for TV shows and cities (see specific rules below for geographic terms).
