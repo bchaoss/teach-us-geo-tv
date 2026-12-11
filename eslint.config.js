@@ -1,5 +1,7 @@
 import js from '@eslint/js';
 import globals from 'globals';
+import html from '@html-eslint/eslint-plugin';
+import htmlPlugin from 'eslint-plugin-html';
 
 export default [
   {
@@ -43,6 +45,21 @@ export default [
       'no-undef': 'error',
       eqeqeq: 'error',
       curly: 'error',
+    },
+  },
+  {
+    files: ['**/*.html'],
+    plugins: {
+      htmlPlugin,
+    },
+    ...html.configs['flat/recommended'],
+    rules: {
+      '@html-eslint/indent': 'off',
+      '@html-eslint/attrs-newline': 'off',
+      '@html-eslint/element-newline': 'off',
+      '@html-eslint/element-per-line': 'off',
+      '@html-eslint/quotes': 'off',
+      '@html-eslint/attrs-quotes': 'off',
     },
   },
 ];
