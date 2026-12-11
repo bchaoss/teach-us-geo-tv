@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "",
   "main": "config.js",
+  "type": "module",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "lint": "eslint . && stylelint \"**/*.{css,html}\"",
@@ -16,7 +17,6 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "type": "commonjs",
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "eslint": "^10.16.0",
