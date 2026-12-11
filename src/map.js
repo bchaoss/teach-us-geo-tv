@@ -87,16 +87,16 @@ export function createMap({
   }
 
   async function loadBoundaryLayer(type) {
-    if (boundaryLayers[type]) return boundaryLayers[type];
+    if (boundaryLayers[type]) {return boundaryLayers[type];}
     if (!boundaryRequests[type]) {
       const url = type === "metros" ? buildMetroQuery(metroNames) : BOUNDARY_SOURCES[type];
       boundaryRequests[type] = fetch(url)
         .then((response) => {
-          if (!response.ok) throw new Error("HTTP " + response.status);
+          if (!response.ok) {throw new Error("HTTP " + response.status);}
           return response.json();
         })
         .then((data) => {
-          if (data.error) throw new Error(data.error.message || "Boundary query failed");
+          if (data.error) {throw new Error(data.error.message || "Boundary query failed");}
           if (!Array.isArray(data.features)) {
             throw new Error("Boundary service returned no GeoJSON features");
           }
@@ -128,7 +128,7 @@ export function createMap({
             onEachFeature: (feature, layer) => {
               if (type === "metros") {
                 const name = feature.properties?.BASENAME || feature.properties?.NAME;
-                if (name) layer.bindTooltip(name, { sticky: true });
+                if (name) {layer.bindTooltip(name, { sticky: true });}
               } else if (type === "states") {
                 const code = feature.properties?.STUSPS;
                 const englishName = feature.properties?.name;
@@ -178,7 +178,7 @@ export function createMap({
       }
       try {
         const layer = await loadBoundaryLayer(type);
-        if (boundaryVisibility[type] && !map.hasLayer(layer)) layer.addTo(map);
+        if (boundaryVisibility[type] && !map.hasLayer(layer)) {layer.addTo(map);}
       } catch {
         // Failed layers reset their own toggle; other boundary layers remain available.
       }
@@ -198,11 +198,11 @@ export function createMap({
   }
 
   function broadcastState() {
-    if (!applyingRemoteState) channel.postMessage(getMapState());
+    if (!applyingRemoteState) {channel.postMessage(getMapState());}
   }
 
   async function applyMapState(state) {
-    if (!state || state.type !== "map-state" || state.source === windowRole) return;
+    if (!state || state.type !== "map-state" || state.source === windowRole) {return;}
     applyingRemoteState = true;
 
     if (state.boundaryVisibility && typeof state.boundaryVisibility === "object") {
@@ -236,7 +236,7 @@ export function createMap({
   document.querySelectorAll("[data-boundary]").forEach((button) => {
     button.addEventListener("click", () => {
       const type = button.dataset.boundary;
-      if (!BOUNDARY_TYPES.includes(type)) return;
+      if (!BOUNDARY_TYPES.includes(type)) {return;}
       boundaryVisibility[type] = !boundaryVisibility[type];
       updateBoundaryButtons();
       renderBoundaryLayers();
@@ -244,7 +244,7 @@ export function createMap({
     });
   });
 
-  if (isMapWindow) channel.postMessage({ type: "request-map-state", source: "popup" });
+  if (isMapWindow) {channel.postMessage({ type: "request-map-state", source: "popup" });}
 
   function setView(nextCenter, nextZoom) {
     map.setView(nextCenter, nextZoom);
