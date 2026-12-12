@@ -10,7 +10,7 @@ const rule = (primaryOption) => (root, result) => {
   if (
     !stylelint.utils.validateOptions(result, ruleName, {
       actual: primaryOption,
-      possible: true,
+      possible: [true],
     })
   ) {
     return;

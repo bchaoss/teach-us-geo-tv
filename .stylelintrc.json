@@ -7,6 +7,7 @@
     "./tools/stylelint/no-permanent-map-label-card.js"
   ],
   "rules": {
-    "plugin/no-permanent-map-label-card": true
+    "plugin/no-permanent-map-label-card": true,
+    "selector-class-pattern": "^[a-z][a-z0-9]*(?:-{1,2}[a-z0-9]+)*$"
   }
 }
