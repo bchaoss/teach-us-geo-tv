@@ -778,7 +778,7 @@
               .bindTooltip(port.name, {
                 permanent: true,
                 direction: 'right',
-                className: 'ref-tooltip',
+                className: 'map-label--permanent ref-tooltip',
               })
               .addTo(portsGroup);
           });
@@ -798,7 +798,7 @@
             permanent: true,
             direction: 'top',
             offset: [0, -4],
-            className: 'city-tooltip',
+            className: 'map-label--permanent city-tooltip',
           });
 
           marker.on('click', () => selectCity(item.id));
