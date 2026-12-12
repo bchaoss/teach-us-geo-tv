@@ -2,5 +2,12 @@
   "extends": [
     "stylelint-config-standard",
     "stylelint-config-html"
-  ]
+  ],
+  "plugins": [
+    "./tools/stylelint/no-permanent-map-label-card.js"
+  ],
+  "rules": {
+    "plugin/no-permanent-map-label-card": true,
+    "selector-class-pattern": "^(?:map-label--permanent|[a-z][a-z0-9]*(?:-[a-z0-9]+)*)$"
+  }
 }
