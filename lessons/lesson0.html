@@ -164,22 +164,6 @@
         font-weight: 600;
       }
 
-      
-
-      
-
-      
-
-      
-
-      
-
-      
-
-      
-
-      
-
       .map-label--permanent.city-tooltip {
         background: transparent;
         border: none;
@@ -454,9 +438,30 @@
             <button id="open-map-window-btn" class="mini-btn" type="button">独立地图窗口 ↗</button>
             <div class="boundary-controls" aria-label="地图边界图层">
               <span class="boundary-label">边界</span>
-              <button class="boundary-btn" data-boundary="countries" type="button" aria-pressed="false">国界</button>
-              <button class="boundary-btn" data-boundary="states" type="button" aria-pressed="false">州界</button>
-              <button class="boundary-btn" data-boundary="metros" type="button" aria-pressed="false">都会区</button>
+              <button
+                class="boundary-btn"
+                data-boundary="countries"
+                type="button"
+                aria-pressed="false"
+              >
+                国界
+              </button>
+              <button
+                class="boundary-btn"
+                data-boundary="states"
+                type="button"
+                aria-pressed="false"
+              >
+                州界
+              </button>
+              <button
+                class="boundary-btn"
+                data-boundary="metros"
+                type="button"
+                aria-pressed="false"
+              >
+                都会区
+              </button>
             </div>
           </div>
           <div id="leaflet-map" class="shared-map"></div>
@@ -551,7 +556,7 @@
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
     <script type="module">
-      import { createMap } from "../src/map.js";
+      import { createMap } from '../src/map.js';
       const L = window.L;
       const geoData = [
         {
@@ -949,7 +954,6 @@
 
         openMapWindowBtn?.addEventListener('click', openMapWindow);
 
-
         document.querySelectorAll('.filter-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             document
@@ -1008,7 +1012,16 @@
         zoom: 4,
         minZoom: 2,
         maxZoom: 12,
-        metroNames: ['Boston', 'New York', 'Scranton', 'Washington', 'Chicago', 'Seattle', 'San Francisco', 'Los Angeles'],
+        metroNames: [
+          'Boston',
+          'New York',
+          'Scranton',
+          'Washington',
+          'Chicago',
+          'Seattle',
+          'San Francisco',
+          'Los Angeles',
+        ],
         channelName: 'north-america-learning-map',
         popupName: 'northAmericaMapWindow',
         getLessonState: () => ({ selectedCityId, showRefPorts }),
