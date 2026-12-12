@@ -48,11 +48,12 @@ This section serves as the project's mission. Do not ask the user to restate the
 
 ### Map Tooltip Rules
 
-- Use Leaflet `bindTooltip()` for map labels.
-- Hover tooltips may use backgrounds, borders, and shadows.
-- Permanent labels must be plain text: no background, border, or shadow. Text halo is allowed. Add `map-label--permanent` to their `className`.
-- Use Lesson 0's `.city-tooltip` and `.ref-tooltip` as the visual baseline.
-- Stylelint checks permanent-label CSS; use `permanent: true` only for persistent labels.
+- Use Leaflet `bindTooltip()` for map text labels; do not use popup cards for map labels.
+- Hover-triggered tooltips are allowed. Keep them hover-triggered (Leaflet's default behavior); `sticky: true` may be used to follow the pointer. Their visual treatment may include a background, border, or shadow when useful.
+- Permanent labels are allowed only as plain map text. Set `permanent: true` and include the `map-label--permanent` class in `className`.
+- Permanent labels must have no visible background (including translucent backgrounds), border, box shadow, or card container. Transparent backgrounds and `border: none` / `box-shadow: none` resets are acceptable. Text shadow / halo is allowed for legibility.
+- Use Lesson 0's `.city-tooltip` and `.ref-tooltip` as the visual reference for permanent city and port labels. Preserve their unobtrusive appearance.
+- CSS for every permanent label must target an element carrying `.map-label--permanent`; the custom Stylelint rule rejects non-transparent backgrounds, visible borders, and shadows on those selectors. The rule checks CSS declarations only; verify Leaflet trigger options in JavaScript against the rules above.
 
 ### Validation
 
