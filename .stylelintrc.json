@@ -2,5 +2,11 @@
   "extends": [
     "stylelint-config-standard",
     "stylelint-config-html"
-  ]
+  ],
+  "plugins": [
+    "./tools/stylelint/no-permanent-map-label-card.cjs"
+  ],
+  "rules": {
+    "plugin/no-permanent-map-label-card": true
+  }
 }
