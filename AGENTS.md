@@ -35,6 +35,15 @@ This section serves as the project's mission. Do not ask the user to restate the
 - Keep lesson-specific content in its HTML file.
 - Use `src/` for shared code when extraction becomes necessary.
 
+## Map Tooltip Rules
+
+- Use Leaflet `bindTooltip()` for map text labels; do not use popup cards for map labels.
+- Hover-triggered tooltips are allowed. Keep them hover-triggered (Leaflet's default behavior); `sticky: true` may be used to follow the pointer. Their visual treatment may include a background, border, or shadow when useful.
+- Permanent labels are allowed only as plain map text. Set `permanent: true` and include the `map-label--permanent` class in `className`.
+- Permanent labels must have no visible background (including translucent backgrounds), border, box shadow, or card container. Transparent backgrounds and `border: none` / `box-shadow: none` resets are acceptable. Text shadow / halo is allowed for legibility.
+- Use Lesson 0's `.city-tooltip` and `.ref-tooltip` as the visual reference for permanent city and port labels. Preserve their unobtrusive appearance.
+- CSS for every permanent label must target an element carrying `.map-label--permanent`; the custom Stylelint rule rejects non-transparent backgrounds, visible borders, and shadows on those selectors. The rule checks CSS declarations only; verify Leaflet trigger options in JavaScript against the rules above.
+
 ## Development Rules
 
 - Keep the website static HTML, CSS, and JavaScript. No Vite or frontend frameworks.
