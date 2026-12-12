@@ -8,6 +8,6 @@
   ],
   "rules": {
     "plugin/no-permanent-map-label-card": true,
-    "selector-class-pattern": "^[a-z][a-z0-9]*(?:-{1,2}[a-z0-9]+)*$"
+    "selector-class-pattern": "^(?:map-label--permanent|[a-z][a-z0-9]*(?:-[a-z0-9]+)*)$"
   }
 }
