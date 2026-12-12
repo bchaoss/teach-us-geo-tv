@@ -55,6 +55,39 @@ This section serves as the project's mission. Do not ask the user to restate the
 - Use Lesson 0's `.city-tooltip` and `.ref-tooltip` as the visual reference for permanent city and port labels. Preserve their unobtrusive appearance.
 - CSS for every permanent label must target an element carrying `.map-label--permanent`; the custom Stylelint rule rejects non-transparent backgrounds, visible borders, and shadows on those selectors. The rule checks CSS declarations only; verify Leaflet trigger options in JavaScript against the rules above.
 
+### Commit Messages
+
+- Commit messages must follow the format `<type>(<scope>): <Description>`, where `<scope>` is optional.
+- `<type>` is restricted to: `feat`, `fix`, `refactor`, `chore`, `docs`, `style`, and `test`.
+- Use `<scope>` only when it helps clarify the change, for example `chore(lint)`. `docs` and `style` commits do not require a scope by default.
+- `<Description>` must start with an uppercase letter, with all remaining letters lowercase. Do not add a trailing period.
+
+Examples:
+
+```text
+feat: Add a special lesson
+fix(map): Correct boundary rendering
+refactor: Simplify lesson configuration
+chore(lint): Add a tooltip validation rule
+docs: Update development guidelines
+style: Format lesson0.html
+test: Add map validation tests
+```
+
+### Branches & Pull Requests
+
+- Create a new branch for each independent set of changes before starting work. Use the naming convention `gpt/<short-description>`.
+- Submit changes through Pull Requests rather than committing directly to the target branch. PR titles must follow the Commit Messages convention. Keep PR descriptions concise, covering the changes and necessary context.
+- Choose the merge strategy based on the value of individual commits. Use **Squash and merge** when intermediate commits mainly represent implementation steps, debugging, or back-and-forth revisions without independent value. Otherwise, prefer **Rebase and merge** to preserve meaningful commits. Use a regular **Merge commit** when rebasing is not suitable.
+- When using **Squash and merge** or **Merge commit**, the final merge commit message must follow the Commit Messages convention, with the PR number appended in the format `(#<PR number>)`. **Rebase and merge** does not create a separate merge commit, so no additional PR-number suffix is required.
+
+Examples:
+
+```text
+feat: Add a special lesson (#12)
+chore(lint): Add a tooltip validation rule (#13)
+```
+
 ### Validation
 
 After changes, run `npm run check` and verify affected pages and interactions when relevant. Report changes and test results accurately.
