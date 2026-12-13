@@ -55,6 +55,45 @@ This section serves as the project's mission. Do not ask the user to restate the
 - Use Lesson 0's `.city-tooltip` and `.ref-tooltip` as the visual reference for permanent city and port labels. Preserve their unobtrusive appearance.
 - CSS for every permanent label must target an element carrying `.map-label--permanent`; the custom Stylelint rule rejects non-transparent backgrounds, visible borders, and shadows on those selectors. The rule checks CSS declarations only; verify Leaflet trigger options in JavaScript against the rules above.
 
+### Commit Messages
+
+- Commit messages must follow the format `<type>(<scope>): <Description>`, where `<scope>` is optional.
+- Allowed `<type>` values are: `lesson`, `map`, `fix`, `refactor`, `test`, `docs`, `lint`, `style`, and `chore`.
+- Use `lesson` and `map` as top-level types for lesson content and map-related changes, respectively, instead of `feat`.
+- Use a scope only when it helps clarify the area affected. The only allowed scopes are `lesson` and `map`, and only `fix`, `refactor`, and `test` may use them, such as `fix(map)` or `refactor(lesson)`.
+- `docs`, `lint`, `style`, and `chore` do not require a scope.
+- Use `lint` for adding or modifying code quality rules and their configurations. Use `style` for formatting-only changes or visual style adjustments.
+- `<Description>` must start with an uppercase letter, with all remaining letters lowercase. Do not add a trailing period.
+
+Examples:
+
+```text
+lesson: Add a special lesson
+map: Add metropolitan-area boundaries
+fix(map): Correct boundary rendering
+refactor(lesson): Simplify lesson configuration
+lint: Add a tooltip validation rule
+docs: Update development guidelines
+style: Format lesson0.html
+test(map): Add boundary validation tests
+chore: Update development dependencies
+```
+
+### Branches & Pull Requests
+
+- Create a new branch for each independent set of changes, using the naming format `gpt/<short-description>`.
+- Merge each set of changes through a pull request. Do not commit directly to the main branch.
+- Pull request titles must follow the Commit Messages convention. Keep descriptions concise, explaining the changes and any necessary context.
+- Always use **Squash and merge** for pull requests.
+- Append `(#<PR number>)` to the final squash commit message.
+
+Examples of final merge commit messages:
+
+```text
+lesson: Add a special lesson (#12)
+lint: Add a tooltip validation rule (#13)
+```
+
 ### Validation
 
 After changes, run `npm run check` and verify affected pages and interactions when relevant. Report changes and test results accurately.
