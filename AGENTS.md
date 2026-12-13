@@ -58,34 +58,40 @@ This section serves as the project's mission. Do not ask the user to restate the
 ### Commit Messages
 
 - Commit messages must follow the format `<type>(<scope>): <Description>`, where `<scope>` is optional.
-- `<type>` is restricted to: `feat`, `fix`, `refactor`, `chore`, `docs`, `style`, and `test`.
-- Use `<scope>` only when it helps clarify the change, for example `chore(lint)`. `docs` and `style` commits do not require a scope by default.
+- Allowed `<type>` values are: `lesson`, `map`, `fix`, `refactor`, `test`, `docs`, `lint`, `style`, and `chore`.
+- Use `lesson` and `map` as top-level types for lesson content and map-related changes, respectively, instead of `feat`.
+- Use a scope only when it helps clarify the area affected. The only allowed scopes are `lesson` and `map`, and only `fix`, `refactor`, and `test` may use them, such as `fix(map)` or `refactor(lesson)`.
+- `docs`, `lint`, `style`, and `chore` do not require a scope.
+- Use `lint` for adding or modifying code quality rules and their configurations. Use `style` for formatting-only changes or visual style adjustments.
 - `<Description>` must start with an uppercase letter, with all remaining letters lowercase. Do not add a trailing period.
 
 Examples:
 
 ```text
-feat: Add a special lesson
+lesson: Add a special lesson
+map: Add metropolitan-area boundaries
 fix(map): Correct boundary rendering
-refactor: Simplify lesson configuration
-chore(lint): Add a tooltip validation rule
+refactor(lesson): Simplify lesson configuration
+lint: Add a tooltip validation rule
 docs: Update development guidelines
 style: Format lesson0.html
-test: Add map validation tests
+test(map): Add boundary validation tests
+chore: Update development dependencies
 ```
 
 ### Branches & Pull Requests
 
-- Create a new branch for each independent set of changes before starting work. Use the naming convention `gpt/<short-description>`.
-- Submit changes through Pull Requests rather than committing directly to the target branch. PR titles must follow the Commit Messages convention. Keep PR descriptions concise, covering the changes and necessary context.
-- Choose the merge strategy based on the value of individual commits. Use **Squash and merge** when intermediate commits mainly represent implementation steps, debugging, or back-and-forth revisions without independent value. Otherwise, prefer **Rebase and merge** to preserve meaningful commits. Use a regular **Merge commit** when rebasing is not suitable.
-- When using **Squash and merge** or **Merge commit**, the final merge commit message must follow the Commit Messages convention, with the PR number appended in the format `(#<PR number>)`. **Rebase and merge** does not create a separate merge commit, so no additional PR-number suffix is required.
+- Create a new branch for each independent set of changes, using the naming format `gpt/<short-description>`.
+- Merge each set of changes through a pull request. Do not commit directly to the main branch.
+- Pull request titles must follow the Commit Messages convention. Keep descriptions concise, explaining the changes and any necessary context.
+- Always use **Squash and merge** for pull requests.
+- Append `(#<PR number>)` to the final squash commit message.
 
-Examples:
+Examples of final merge commit messages:
 
 ```text
-feat: Add a special lesson (#12)
-chore(lint): Add a tooltip validation rule (#13)
+lesson: Add a special lesson (#12)
+lint: Add a tooltip validation rule (#13)
 ```
 
 ### Validation
