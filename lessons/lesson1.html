@@ -1163,6 +1163,101 @@
         layer.bindTooltip(name, { sticky: true, className: 'map-hover-tooltip' });
         return layer;
       };
+      const HYDROGRAPHY_URL =
+        'https://3dhp.nationalmap.gov/arcgis/rest/services/usgs_3dhp_all/FeatureServer/50/query';
+
+      const addHydrography = (map) => {
+        let hydroLayer;
+        let controller;
+        let updateTimer;
+        let requestId = 0;
+
+        const update = () => {
+          window.clearTimeout(updateTimer);
+          updateTimer = window.setTimeout(async () => {
+            const zoom = map.getZoom();
+            if (zoom < 6) {
+              if (hydroLayer && map.hasLayer(hydroLayer)) map.removeLayer(hydroLayer);
+              return;
+            }
+
+            if (controller) controller.abort();
+            controller = new AbortController();
+            const currentRequest = ++requestId;
+            const bounds = map.getBounds();
+            const detailed = zoom >= 10;
+            const params = new URLSearchParams({
+              where: detailed
+                ? 'featuretype IN (1, 2)'
+                : 'featuretype = 1 AND (streamorder >= 4 OR (gnisidlabel IS NOT NULL AND lengthkm >= 20))',
+              geometry: JSON.stringify({
+                xmin: bounds.getWest(),
+                ymin: bounds.getSouth(),
+                xmax: bounds.getEast(),
+                ymax: bounds.getNorth(),
+                spatialReference: { wkid: 4326 },
+              }),
+              geometryType: 'esriGeometryEnvelope',
+              inSR: '4326',
+              spatialRel: 'esriSpatialRelIntersects',
+              outFields: 'gnisidlabel,featuretype,featuretypelabel,streamorder,lengthkm',
+              returnGeometry: 'true',
+              outSR: '4326',
+              resultRecordCount: '2500',
+              orderByFields: 'streamorder DESC',
+              f: 'geojson',
+            });
+
+            try {
+              const response = await fetch(`${HYDROGRAPHY_URL}?${params}`, {
+                signal: controller.signal,
+              });
+              if (!response.ok) {
+                throw new Error(`USGS hydrography request failed: ${response.status}`);
+              }
+              const data = await response.json();
+              if (data.error) {
+                throw new Error(data.error.message || 'USGS hydrography query failed');
+              }
+              if (currentRequest !== requestId || !Array.isArray(data.features)) return;
+
+              const nextLayer = L.geoJSON(data, {
+                style: (feature) => {
+                  const order = Number(feature.properties?.streamorder || 0);
+                  return {
+                    color: palette.water,
+                    weight: detailed ? (order >= 5 ? 3 : 2.2) : 2.4,
+                    opacity: 0.78,
+                  };
+                },
+                onEachFeature: (feature, layer) => {
+                  const name = feature.properties?.gnisidlabel;
+                  if (name) {
+                    layer.bindTooltip(name, {
+                      sticky: true,
+                      className: 'map-hover-tooltip',
+                    });
+                  }
+                },
+              });
+
+              if (hydroLayer && map.hasLayer(hydroLayer)) map.removeLayer(hydroLayer);
+              hydroLayer = nextLayer.addTo(map);
+            } catch (error) {
+              if (error.name !== 'AbortError') {
+                console.error('Failed to load USGS hydrography:', error);
+              }
+            }
+          }, 350);
+        };
+
+        map.attributionControl.addAttribution(
+          '<a href="https://www.usgs.gov/3dhp">Hydrography: USGS 3DHP</a>',
+        );
+        map.on('moveend zoomend', update);
+        update();
+      };
+
       const maps = [
         {
           id: 'lesson1-map-1',
@@ -1205,41 +1300,7 @@
               '大西洋沿岸城市带',
               palette.route,
               3,
-            );
-            line(
-              map,
-              [
-                [42.36, -71.06],
-                [42.37, -71.05],
-              ],
-              '查尔斯河',
-              palette.water,
-              4,
-            );
-            line(
-              map,
-              [
-                [43.3, -73.7],
-                [42.2, -73.8],
-                [41.5, -73.9],
-                [40.7, -74.0],
-              ],
-              '哈德逊河',
-              palette.water,
-              4,
-            );
-            line(
-              map,
-              [
-                [39.0, -77.1],
-                [38.9, -77.0],
-                [38.8, -76.9],
-              ],
-              '波托马克河',
-              palette.water,
-              4,
-            );
-          },
+            );          },
         },
         {
           id: 'lesson1-map-2',
@@ -1269,7 +1330,7 @@
                 [40.7, -74.0],
               ],
               '哈德逊河谷低地通道',
-              palette.water,
+              palette.terrain,
               7,
             );
             line(
@@ -1323,20 +1384,7 @@
               '波士顿港 Port of Boston',
               palette.port,
               0.2,
-            );
-            line(
-              map,
-              [
-                [42.36, -71.12],
-                [42.36, -71.09],
-                [42.37, -71.07],
-                [42.37, -71.04],
-              ],
-              '查尔斯河 Charles River',
-              palette.water,
-              5,
-            );
-            circle(map, 42.365, -71.09, 550, '剑桥 Kendall Square', palette.industry);
+            );            circle(map, 42.365, -71.09, 550, '剑桥 Kendall Square', palette.industry);
             city(map, 'MIT', 42.3601, -71.0942, 'industry');
             city(map, 'Harvard', 42.377, -71.1167, 'industry');
             city(map, 'Kendall Square', 42.3626, -71.086, 'industry');
@@ -1395,7 +1443,7 @@
                 [40.7, -74.0],
               ],
               'Delaware and Hudson Canal 历史运输路线示意（108 英里）',
-              palette.water,
+              palette.route,
               4,
             );
             [
@@ -1485,32 +1533,7 @@
               'Prospect Heights',
               palette.industry,
               0.1,
-            );
-            line(
-              map,
-              [
-                [40.67, -73.99],
-                [40.68, -73.99],
-                [40.69, -73.99],
-                [40.7, -73.99],
-              ],
-              'Gowanus Canal',
-              palette.water,
-              4,
-            );
-            line(
-              map,
-              [
-                [40.7, -73.99],
-                [40.72, -73.98],
-                [40.74, -73.97],
-                [40.76, -73.96],
-              ],
-              'East River',
-              palette.water,
-              4,
-            );
-            line(
+            );            line(
               map,
               [
                 [40.7, -73.99],
@@ -1702,19 +1725,7 @@
           zoom: 10,
           minZoom: 8,
           maxZoom: 14,
-          draw(map) {
-            line(
-              map,
-              [
-                [38.9, -77.04],
-                [39.0, -77.2],
-                [39.04, -77.48],
-              ],
-              'Potomac River',
-              palette.water,
-              5,
-            );
-            area(
+          draw(map) {            area(
               map,
               [
                 [39.02, -77.55],
@@ -1764,19 +1775,7 @@
               palette.route,
               3,
               '6 5',
-            );
-            line(
-              map,
-              [
-                [40.76, -74.08],
-                [40.77, -74.06],
-                [40.78, -74.04],
-              ],
-              'Hackensack River',
-              palette.water,
-              4,
-            );
-            city(map, 'Newark Penn Station', 40.7347, -74.1642, 'infra');
+            );            city(map, 'Newark Penn Station', 40.7347, -74.1642, 'infra');
             city(map, 'Manhattan Penn Station', 40.7506, -73.9935, 'infra');
             city(map, 'Portal North Bridge（2026年11月通车）', 40.779, -74.055, 'infra');
           },
@@ -1798,6 +1797,7 @@
           controlRootId: root.id,
           initialBoundaryVisibility: config.states ? { states: true } : {},
         });
+        addHydrography(instance.map);
         config.draw(instance.map);
         root
           .querySelector('[data-open-map]')
