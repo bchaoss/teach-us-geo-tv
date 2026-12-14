@@ -154,6 +154,24 @@
         border-color: var(--accent);
         color: var(--accent);
       }
+      .map-legend {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 7px 14px;
+        padding: 7px 10px; margin: 0 0 8px; border: 1px solid var(--border);
+        border-radius: 7px; background: #fffdf9; font-size: 11px;
+      }
+      .map-legend[hidden] { display: none; }
+      .map-legend-item {
+        display: inline-flex; align-items: center; gap: 5px; padding: 2px 0;
+        border: 0; background: transparent; color: #57534e; cursor: pointer;
+      }
+      .map-legend-item[aria-pressed="false"] { opacity: .38; text-decoration: line-through; }
+      .legend-swatch { display: inline-block; width: 21px; height: 0; border-top: 3px solid; }
+      .legend-swatch--water { border-color: #4b91b5; }
+      .legend-swatch--road { border-color: #c26d3a; border-top-style: dashed; }
+      .legend-swatch--rail { border-color: #8566b8; border-top-width: 4px; }
+      .legend-swatch--terrain { border-color: #9b8c72; border-top-style: dotted; }
+      .legend-swatch--places { width: 8px; height: 8px; border: 0; border-radius: 50%; background: #c26d3a; }
+      .legend-swatch--areas { width: 12px; height: 9px; border: 1px solid #3f916b; background: rgb(63 145 107 / 18%); }
       .lesson-map {
         height: 370px;
         border: 1px solid var(--border);
@@ -1107,6 +1125,27 @@
         water: '#4b91b5',
         terrain: '#9b8c72',
       };
+      const lessonLayers = new WeakMap();
+      const layerTypes = ['water', 'road', 'rail', 'terrain', 'places', 'areas'];
+      const layerLabels = { water: '河流与运河', road: '公路与运输路线', rail: '铁路', terrain: '地形与地理示意', places: '城市、港口与地点', areas: '区域与产业范围' };
+      const initLessonLayers = (map) => {
+        const groups = Object.fromEntries(layerTypes.map((type) => [type, L.featureGroup().addTo(map)]));
+        lessonLayers.set(map, groups);
+      };
+      const addLessonLayer = (map, layer, type) => (lessonLayers.get(map)?.[type] || map).addLayer(layer);
+      const setLessonLayerVisibility = (map, visibility) => {
+        const groups = lessonLayers.get(map);
+        if (!groups) return;
+        layerTypes.forEach((type) => {
+          const visible = visibility[type] !== false;
+          if (visible && !map.hasLayer(groups[type])) groups[type].addTo(map);
+          if (!visible && map.hasLayer(groups[type])) map.removeLayer(groups[type]);
+        });
+      };
+      const getLessonLayerVisibility = (map) => {
+        const groups = lessonLayers.get(map);
+        return Object.fromEntries(layerTypes.map((type) => [type, !groups || map.hasLayer(groups[type])]));
+      };
       const city = (map, name, lat, lon, kind = 'city', opts = {}) => {
         const marker = L.circleMarker([lat, lon], {
           radius: opts.radius || 5,
@@ -1114,7 +1153,8 @@
           weight: 2,
           fillColor: palette[kind] || palette.city,
           fillOpacity: 0.98,
-        }).addTo(map);
+        });
+        addLessonLayer(map, marker, 'places');
         marker.bindTooltip(name, {
           permanent: true,
           direction: opts.direction || 'top',
@@ -1133,12 +1173,21 @@
         dash = null,
         permanent = false,
       ) => {
+        const isTerrain = /山脉|山脊|地形|距离|车程|里程/.test(name) || color === palette.terrain;
+        const isRail = /铁路|Amtrak|Northeast Corridor/i.test(name) || color === palette.infra;
+        const isWater = /Canal|运河|河流|Hudson River|Charles River|Potomac River/i.test(name);
+        const type = isTerrain ? 'terrain' : isRail ? 'rail' : isWater ? 'water' : 'road';
+        const styles = {
+          water: { color: palette.water, weight: 3, dashArray: null },
+          road: { color: '#c26d3a', weight: 3, dashArray: '8 5' },
+          rail: { color: '#8566b8', weight: 4, dashArray: null },
+          terrain: { color: '#9b8c72', weight: 2.5, dashArray: '2 6' },
+        };
+        const style = styles[type];
         const layer = L.polyline(points, {
-          color,
-          weight,
-          opacity: 0.88,
-          dashArray: dash || undefined,
-        }).addTo(map);
+          color: style.color, weight: style.weight, opacity: 0.9, dashArray: style.dashArray || undefined,
+        });
+        addLessonLayer(map, layer, type);
         layer.bindTooltip(name, { sticky: true, className: 'map-hover-tooltip' });
         return layer;
       };
@@ -1148,7 +1197,8 @@
           weight: 2,
           fillColor: color,
           fillOpacity: fill,
-        }).addTo(map);
+        });
+        addLessonLayer(map, layer, 'areas');
         layer.bindTooltip(name, { sticky: true, className: 'map-hover-tooltip' });
         return layer;
       };
@@ -1159,7 +1209,8 @@
           weight: 2,
           fillColor: color,
           fillOpacity: 0.1,
-        }).addTo(map);
+        });
+        addLessonLayer(map, layer, 'areas');
         layer.bindTooltip(name, { sticky: true, className: 'map-hover-tooltip' });
         return layer;
       };
@@ -1238,8 +1289,9 @@
                 },
               });
 
-              if (hydroLayer && map.hasLayer(hydroLayer)) map.removeLayer(hydroLayer);
-              hydroLayer = nextLayer.addTo(map);
+              if (hydroLayer) lessonLayers.get(map)?.water.removeLayer(hydroLayer);
+              hydroLayer = nextLayer;
+              lessonLayers.get(map)?.water.addLayer(hydroLayer);
             } catch (error) {
               if (error.name !== 'AbortError') {
                 console.error('Failed to load USGS hydrography:', error);
@@ -1780,6 +1832,14 @@
       ];
       for (const config of maps) {
         const root = document.getElementById(`${config.id}-figure`);
+        const legend = document.createElement('div');
+        legend.className = 'map-legend';
+        legend.hidden = true;
+        legend.setAttribute('aria-label', '地图图例，点击类别可切换显示');
+        legend.innerHTML = layerTypes.map((type) =>
+          `<button class="map-legend-item" type="button" data-layer-toggle="${type}" aria-pressed="true"><span class="legend-swatch legend-swatch--${type}"></span>${layerLabels[type]}</button>`,
+        ).join('');
+        root.querySelector('.map-toolbar')?.after(legend);
         const instance = createMap({
           elementId: config.id,
           cartoKey: window.CARTO_KEY || '',
@@ -1793,12 +1853,32 @@
           mapWindowParam: `${config.id}-window`,
           controlRootId: root.id,
           initialBoundaryVisibility: config.states ? { states: true } : {},
+          getLessonState: () => getLessonLayerVisibility(instance.map),
+          applyLessonState: (state) => setLessonLayerVisibility(instance.map, state),
         });
+        initLessonLayers(instance.map);
         addHydrography(instance.map);
         config.draw(instance.map);
-        root
-          .querySelector('[data-open-map]')
-          ?.addEventListener('click', () => instance.openMapWindow());
+        const updateLegendButtons = () => {
+          legend.querySelectorAll('[data-layer-toggle]').forEach((button) => {
+            const group = lessonLayers.get(instance.map)[button.dataset.layerToggle];
+            button.setAttribute('aria-pressed', String(instance.map.hasLayer(group)));
+          });
+        };
+        legend.addEventListener('click', (event) => {
+          const button = event.target.closest('[data-layer-toggle]');
+          if (!button) return;
+          const group = lessonLayers.get(instance.map)[button.dataset.layerToggle];
+          if (instance.map.hasLayer(group)) instance.map.removeLayer(group);
+          else group.addTo(instance.map);
+          updateLegendButtons();
+          instance.broadcastState();
+        });
+        root.querySelector('[data-open-map]')?.addEventListener('click', () => {
+          legend.hidden = !legend.hidden;
+          root.querySelector('[data-open-map]').setAttribute('aria-expanded', String(!legend.hidden));
+        });
+        root.querySelector('[data-open-map]')?.addEventListener('dblclick', () => instance.openMapWindow());
       }
     </script>
   </body>
