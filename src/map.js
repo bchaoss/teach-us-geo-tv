@@ -119,7 +119,7 @@ export function createMap({
             type === "countries"
               ? { color: "#57534e", weight: 1.5, opacity: 0.8 }
               : type === "states"
-                ? { color: "#b45309", weight: 1.1, opacity: 0.75, fill: false }
+                ? { color: "#b8b8b8", weight: 1.1, opacity: 0.75, fill: false }
                 : {
                     color: "#2563eb",
                     weight: 2,
