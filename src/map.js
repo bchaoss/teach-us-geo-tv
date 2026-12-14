@@ -80,8 +80,6 @@ export function createMap({
   cartoKey = '',
   center = [39.5, -96.5],
   zoom = 4,
-  minZoom = 2,
-  maxZoom = 12,
   metroNames = [],
   channelName = 'shared-learning-map',
   popupName = 'sharedLearningMapWindow',
@@ -104,8 +102,6 @@ export function createMap({
   const map = L.map(elementId, {
     center,
     zoom,
-    minZoom,
-    maxZoom,
   });
 
   L.tileLayer(
