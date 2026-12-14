@@ -1336,6 +1336,7 @@
               if (hydroLayer) lessonLayers.get(map)?.water.removeLayer(hydroLayer);
               hydroLayer = nextLayer;
               lessonLayers.get(map)?.water.addLayer(hydroLayer);
+              map.fire('lessonlayerschange');
             } catch (error) {
               if (error.name !== 'AbortError') {
                 console.error('Failed to load USGS hydrography:', error);
@@ -1880,9 +1881,6 @@
         legend.className = 'map-legend';
         legend.hidden = false;
         legend.setAttribute('aria-label', '地图图例，点击类别可切换显示');
-        legend.innerHTML = layerTypes.map((type) =>
-          `<button class="map-legend-item" type="button" data-layer-toggle="${type}" aria-pressed="true"><span class="legend-swatch legend-swatch--${type}"></span>${layerLabels[type]}</button>`,
-        ).join('');
         root.querySelector('.map-toolbar')?.append(legend);
         const instance = createMap({
           elementId: config.id,
@@ -1904,11 +1902,29 @@
         addHydrography(instance.map);
         config.draw(instance.map);
         const updateLegendButtons = () => {
-          legend.querySelectorAll('[data-layer-toggle]').forEach((button) => {
-            const group = lessonLayers.get(instance.map)[button.dataset.layerToggle];
-            button.setAttribute('aria-pressed', String(instance.map.hasLayer(group)));
+          const groups = lessonLayers.get(instance.map);
+          layerTypes.forEach((type) => {
+            const group = groups[type];
+            const button = legend.querySelector(`[data-layer-toggle="${type}"]`);
+            const present = group.getLayers().length > 0;
+            if (!present) {
+              button?.remove();
+              return;
+            }
+            if (!button) {
+              const item = document.createElement('button');
+              item.className = 'map-legend-item';
+              item.type = 'button';
+              item.dataset.layerToggle = type;
+              item.innerHTML = `<span class="legend-swatch legend-swatch--${type}"></span>${layerLabels[type]}`;
+              legend.append(item);
+            }
+            legend.querySelector(`[data-layer-toggle="${type}"]`)
+              .setAttribute('aria-pressed', String(instance.map.hasLayer(group)));
           });
+          legend.hidden = legend.childElementCount === 0;
         };
+        instance.map.on('lessonlayerschange', updateLegendButtons);
         legend.addEventListener('click', (event) => {
           const button = event.target.closest('[data-layer-toggle]');
           if (!button) return;
@@ -1918,6 +1934,7 @@
           updateLegendButtons();
           instance.broadcastState();
         });
+        updateLegendButtons();
         root.querySelector('[data-open-map]')?.addEventListener('click', () => instance.openMapWindow());
       }
     </script>
