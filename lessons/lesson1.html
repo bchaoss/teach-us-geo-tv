@@ -1177,6 +1177,8 @@
           updateTimer = window.setTimeout(async () => {
             const zoom = map.getZoom();
             if (zoom < 6) {
+              if (controller) controller.abort();
+              requestId += 1;
               if (hydroLayer && map.hasLayer(hydroLayer)) map.removeLayer(hydroLayer);
               return;
             }
