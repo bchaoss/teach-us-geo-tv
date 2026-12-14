@@ -1164,9 +1164,9 @@
             radius: Math.max(opts.radius || 5, 14),
             stroke: true,
             weight: 12,
-            opacity: 0.01,
+            opacity: 0,
             fillColor: '#fff',
-            fillOpacity: 0.01,
+            fillOpacity: 0,
           });
           addLessonLayer(map, hitMarker, 'places');
           hitMarker.bindTooltip(name, { sticky: true, className: 'map-hover-tooltip' });
@@ -1200,7 +1200,7 @@
         const hitLayer = L.polyline(points, {
           color: '#000',
           weight: 18,
-          opacity: 0.01,
+          opacity: 0,
           lineCap: 'round',
           lineJoin: 'round',
         });
@@ -1219,9 +1219,9 @@
         const hitLayer = L.polygon(points, {
           color: '#000',
           weight: 16,
-          opacity: 0.01,
+          opacity: 0,
           fillColor: '#000',
-          fillOpacity: 0.01,
+          fillOpacity: 0,
         });
         addLessonLayer(map, hitLayer, 'areas');
         hitLayer.bindTooltip(name, { sticky: true, className: 'map-hover-tooltip' });
@@ -1240,9 +1240,9 @@
           radius: radius + 250,
           color: '#000',
           weight: 16,
-          opacity: 0.01,
+          opacity: 0,
           fillColor: '#000',
-          fillOpacity: 0.01,
+          fillOpacity: 0,
         });
         addLessonLayer(map, hitLayer, 'areas');
         hitLayer.bindTooltip(name, { sticky: true, className: 'map-hover-tooltip' });
@@ -1317,7 +1317,7 @@
                 style: () => ({
                   color: '#000',
                   weight: 18,
-                  opacity: 0.01,
+                  opacity: 0,
                   lineCap: 'round',
                   lineJoin: 'round',
                 }),
