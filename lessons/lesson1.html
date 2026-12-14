@@ -1,71 +1,1806 @@
 <!doctype html>
 <html lang="zh-CN">
-<head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lesson 1：美国东北部——城市、地形与经济走廊</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-<style>
-:root{--bg:#faf6f0;--card:#fffdf9;--soft:#f4ede1;--border:#e5dccb;--text:#292524;--muted:#78716c;--accent:#c26d3a;--coast:#d95d5d;--inland:#d98a2b;--industry:#3f916b;--infra:#8566b8}
-*{box-sizing:border-box}body{margin:0;padding:22px;background:var(--bg);color:var(--text);font:16px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif}
-main{max-width:1180px;margin:auto}header{padding:12px 0 20px;border-bottom:1px solid var(--border);margin-bottom:24px}.badge{display:inline-block;padding:2px 10px;border:1px solid #c26d3a55;border-radius:20px;background:#c26d3a1f;color:var(--accent);font-size:12px;font-weight:700}h1{font-size:28px;line-height:1.35;margin:9px 0}h2{font-size:21px;margin:0 0 10px}h3{font-size:17px;margin:0 0 8px;color:#9a552e}p{margin:8px 0 13px}.muted,.note{color:var(--muted);font-size:13px}.section{margin:26px 0}.lead,.panel{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:19px;margin:13px 0;box-shadow:0 2px 10px #78716c0a}.lead{padding:24px}.lead h2{font-size:23px}.grid{display:grid;grid-template-columns:1.45fr 1fr;gap:16px}.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.toolbar{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0 12px}.btn{border:1px solid var(--border);background:var(--bg);color:var(--muted);padding:6px 11px;border-radius:7px;cursor:pointer;font-size:13px}.btn.active,.btn:hover{background:var(--accent);border-color:var(--accent);color:white}.map{height:440px;border:1px solid var(--border);border-radius:9px}.legend{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;font-size:12px;color:var(--muted)}.key{display:inline-flex;align-items:center;gap:5px}.swatch{width:10px;height:10px;border-radius:50%;display:inline-block}.linekey{width:22px;border-top:3px solid;display:inline-block}.detail h3{font-size:20px;color:var(--text)}.detail .region{color:var(--muted);font-size:13px}.diagram{width:100%;height:auto;display:block;background:#f8f4ec;border:1px solid var(--border);border-radius:9px;margin:12px 0}.diagram text{font-family:Arial,"Microsoft YaHei",sans-serif;fill:#292524;font-size:12px}.callout{background:var(--soft);border-left:3px solid var(--accent);padding:10px 13px;border-radius:4px;margin:12px 0}.city-list{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.city-chip{border:1px solid var(--border);border-radius:8px;padding:9px;background:#fff;font-size:13px}.city-chip strong{display:block}.quiz{padding:15px;background:var(--soft);border-radius:9px;margin:12px 0}.quiz button{display:block;width:100%;text-align:left;padding:8px 10px;margin:6px 0;background:var(--card);border:1px solid var(--border);border-radius:7px;cursor:pointer}.feedback{display:none;margin-top:8px;font-size:13px}.refs{font-size:13px}.refs li{margin:7px 0;overflow-wrap:anywhere}a{color:#99542d}
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lesson 1: 美国东北部 Northeast</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+    <link rel="stylesheet" href="../src/map.css" />
+    <style>
+      :root {
+        --bg: #faf6f0;
+        --card: #fffdf9;
+        --soft: #f4ede1;
+        --border: #e5dccb;
+        --text: #292524;
+        --muted: #78716c;
+        --accent: #c26d3a;
+        --coast: #d95d5d;
+        --inland: #d98a2b;
+        --industry: #3f916b;
+        --infra: #8566b8;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 26px;
+        background: var(--bg);
+        color: var(--text);
+        font:
+          16px/1.75 -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          Roboto,
+          'PingFang SC',
+          'Microsoft YaHei',
+          sans-serif;
+      }
+      main {
+        max-width: 1120px;
+        margin: 0 auto;
+      }
+      article {
+        background: var(--card);
+        padding: clamp(20px, 4vw, 48px);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        box-shadow: 0 2px 12px rgb(120 113 108 / 5%);
+      }
+      h1,
+      h2,
+      h3 {
+        line-height: 1.4;
+        color: #292524;
+      }
+      h1 {
+        font-size: clamp(26px, 4vw, 34px);
+        margin: 0 0 22px;
+      }
+      h2 {
+        font-size: 23px;
+        margin: 38px 0 14px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid var(--border);
+      }
+      h3 {
+        font-size: 18px;
+        margin: 25px 0 10px;
+        color: #96532f;
+      }
+      p {
+        margin: 10px 0 15px;
+      }
+      ul,
+      ol {
+        padding-left: 1.5em;
+        margin: 10px 0 18px;
+      }
+      li {
+        margin: 5px 0;
+      }
+      strong {
+        color: #292524;
+      }
+      a {
+        color: #96532f;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 3px;
+      }
+      blockquote {
+        margin: 16px 0;
+        padding: 10px 16px;
+        border-left: 3px solid var(--accent);
+        background: var(--soft);
+      }
+      hr {
+        border: 0;
+        border-top: 1px solid var(--border);
+        margin: 26px 0;
+      }
+      .table-wrap {
+        overflow-x: auto;
+        margin: 18px 0 24px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+      }
+      th,
+      td {
+        padding: 10px 12px;
+        border: 1px solid var(--border);
+        text-align: left;
+        vertical-align: top;
+      }
+      th {
+        background: #f4ede1;
+        white-space: nowrap;
+      }
+      tr:nth-child(even) td {
+        background: #fffdfa;
+      }
+      .map-figure {
+        margin: 24px 0 30px;
+        padding: 13px;
+        background: #fffdf9;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+      }
+      .map-caption {
+        font-size: 13px;
+        color: var(--muted);
+        margin: 0 0 9px;
+      }
+      .map-toolbar {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+      .map-window-btn {
+        border: 1px solid var(--border);
+        background: #faf6f0;
+        color: #57534e;
+        padding: 5px 10px;
+        border-radius: 6px;
+        font-size: 12px;
+        cursor: pointer;
+      }
+      .map-window-btn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .lesson-map {
+        height: 370px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        z-index: 1;
+      }
+      .map-figure--大 .lesson-map {
+        height: 490px;
+      }
+      .map-figure--小 .lesson-map {
+        height: 285px;
+      }
+      .map-label--permanent.city-tooltip,
+      .map-label--permanent.feature-tooltip {
+        background: transparent;
+        border: 0;
+        box-shadow: none;
+        padding: 0;
+        color: #292524;
+        font-size: 11px;
+        font-weight: 650;
+        text-shadow:
+          0 0 3px #fffdf9,
+          0 0 3px #fffdf9;
+        white-space: nowrap;
+      }
+      .map-label--permanent.city-tooltip::before,
+      .map-label--permanent.feature-tooltip::before {
+        display: none;
+      }
+      .map-hover-tooltip {
+        background: #fffdf9;
+        border: 1px solid #d6cbbb;
+        border-radius: 5px;
+        box-shadow: 0 1px 5px rgb(0 0 0 / 15%);
+        color: #292524;
+        font-size: 12px;
+        padding: 4px 7px;
+      }
+      .leaflet-tooltip-top.map-hover-tooltip:before {
+        border-top-color: #d6cbbb;
+      }
+      .footnotes {
+        font-size: 13px;
+        color: var(--muted);
+        border-top: 1px solid var(--border);
+        margin-top: 30px;
+        padding-top: 16px;
+      }
+      .footnotes ol {
+        padding-left: 22px;
+      }
+      .footnotes li {
+        margin: 8px 0;
+        overflow-wrap: anywhere;
+      }
+      .footnote-ref {
+        font-size: 0.75em;
+      }
+      .footnote-backref {
+        margin-left: 4px;
+        text-decoration: none;
+      }
+      .task-list-item {
+        list-style: none;
+      }
+      @media (max-width: 700px) {
+        body {
+          padding: 10px;
+        }
+        .lesson-map {
+          height: 340px;
+        }
+        .map-figure--大 .lesson-map {
+          height: 390px;
+        }
+        .map-figure--小 .lesson-map {
+          height: 270px;
+        }
+        article {
+          padding: 18px 14px;
+        }
+        h2 {
+          font-size: 20px;
+        }
+        table {
+          font-size: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <article>
+        <h1 class="lesson-title">Lesson 1: 美国东北部 Northeast</h1>
+        <hr />
+        <h2>1. 区域地图定位</h2>
+        <p>
+          在北美经济地理版图中， 美国东北部
+          并非孤立城市的集合，而是一条高度连续的城市带。法国地理学家 Jean Gottmann 在 1961
+          年首次使用 大都市带(Megalopolis) 一词来形容从 Boston 延伸至 Washington D.C.
+          的大西洋沿岸城市化区域<sup class="footnote-ref" id="fnref-1"><a href="#fn-1">1</a></sup
+          >。
+        </p>
+        <figure class="map-figure map-figure--大" id="lesson1-map-1-figure">
+          <figcaption class="map-caption">
+            美国东北部大西洋沿岸（北起新英格兰南部，南至弗吉尼亚北部，西含宾夕法尼亚东部，完整覆盖
+            BosWash 城市带及周边各州边界）
+          </figcaption>
+          <div class="map-toolbar">
+            <button class="map-window-btn" type="button" data-open-map>独立地图窗口 ↗</button>
+            <div class="boundary-controls" aria-label="地图边界图层">
+              <span class="boundary-label">边界</span
+              ><button
+                class="boundary-btn active"
+                data-boundary="states"
+                type="button"
+                aria-pressed="true"
+              >
+                州界
+              </button>
+            </div>
+          </div>
+          <div
+            id="lesson1-map-1"
+            class="shared-map lesson-map"
+            role="img"
+            aria-label="美国东北部大西洋沿岸（北起新英格兰南部，南至弗吉尼亚北部，西含宾夕法尼亚东部，完整覆盖 BosWash 城市带及周边各州边界）"
+          ></div>
+        </figure>
 
-@media(width <=850px){body{padding:12px}.grid,.two{grid-template-columns:1fr}.city-list{grid-template-columns:1fr 1fr}.map{height:370px}}
-</style></head>
-<body><main>
-<header><span class="badge">TEACH · LESSON 1</span><h1>美国东北部：城市为什么聚在海岸，产业又如何进入内陆？</h1><p class="muted">从《The Office》的 Scranton 出发，沿着 Boston、New York、Philadelphia 到 Washington D.C.，观察地形、港口、铁路和产业怎样塑造城市。</p></header>
-<section class="lead"><p class="muted">本课的问题</p><h2>Scranton 距离纽约约 120 英里，为什么两座城市的经济面貌差别这么大？</h2><p>《The Office》的故事发生在 Pennsylvania 东北部的 Scranton。它曾因无烟煤开采和铁路运输而繁荣；纽约则依靠港口、金融、商业和庞大的内陆市场成长。两地距离不算遥远，但连接市场的方式、地形条件和产业转型路径并不相同。</p><p>先看东北部城市的位置，再沿着河谷和铁路理解它们之间的联系。地图不是背景图，而是用来解释这些差异的工具。</p></section>
+        <h3>关键地理坐标概览</h3>
+        <ul>
+          <li>
+            <strong>空间范围</strong>：全长约 457 英里（735 公里），涵盖 Massachusetts、New
+            York、New Jersey、Pennsylvania、Maryland 等州及联邦特区<sup
+              class="footnote-ref"
+              id="fnref-2"
+              ><a href="#fn-2">2</a></sup
+            >。
+          </li>
+          <li>
+            <strong>高密度集聚</strong>：该区域仅占美国陆地面积的不到 2%，却聚集了超过 5,300
+            万人口（约占全美总人口的 15%–17%），人口密度高达每平方英里 946 人（全美平均水平仅为 80.5
+            人）<sup class="footnote-ref" id="fnref-2"><a href="#fn-2">2</a></sup
+            >。
+          </li>
+          <li>
+            <strong>经济体量</strong>：区域生产总值（GDP）超过 5.2 万亿美元（占全美经济总量的近
+            20%），若将其视为一个独立经济体，规模稳居世界前列<sup class="footnote-ref" id="fnref-2"
+              ><a href="#fn-2">2</a></sup
+            ><sup class="footnote-ref" id="fnref-3"><a href="#fn-3">3</a></sup
+            >。
+          </li>
+        </ul>
+        <table>
+          <thead>
+            <tr>
+              <th style="text-align: left">城市名称</th>
+              <th style="text-align: left">地理区位特征</th>
+              <th style="text-align: left">核心城市职能</th>
+              <th style="text-align: left">关联美剧与空间锚点</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="text-align: left"><strong>Boston</strong></td>
+              <td style="text-align: left">新英格兰地区 沿海，查尔斯河口</td>
+              <td style="text-align: left">高等教育、生物医药研发、医疗创新</td>
+              <td style="text-align: left">
+                科研与医疗生态（<em>Grey's Anatomy</em> 角色进修背景常涉及的东部顶尖医学中心）
+              </td>
+            </tr>
+            <tr>
+              <td style="text-align: left"><strong>New York City</strong></td>
+              <td style="text-align: left">哈德逊河 入海口，拥有天然深水港</td>
+              <td style="text-align: left">全球金融中心、国际航运枢纽、传媒与联邦执法</td>
+              <td style="text-align: left">
+                <em>FBI</em>（曼哈顿下城 26 Federal Plaza）、<em>Brooklyn Nine-Nine</em
+                >（布鲁克林区）
+              </td>
+            </tr>
+            <tr>
+              <td style="text-align: left"><strong>Washington D.C.</strong></td>
+              <td style="text-align: left">波托马克河 沿岸，处于走廊南端</td>
+              <td style="text-align: left">联邦政府行政、国防外交、游说与政策研究</td>
+              <td style="text-align: left">
+                联邦权力中枢（与 <em>FBI</em> 纽约外勤处的跨城情报联动）
+              </td>
+            </tr>
+            <tr>
+              <td style="text-align: left"><strong>Scranton</strong></td>
+              <td style="text-align: left">阿巴拉契亚山脉 怀俄明山谷内陆</td>
+              <td style="text-align: left">历史无烟煤开采与铁路枢纽、当代区域服务业</td>
+              <td style="text-align: left">
+                <em>The Office</em>（Dunder Mifflin 纸业公司区域分支）
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <hr />
+        <h2>2. 自然地理如何塑造经济分工</h2>
+        <h3>2.1 沿海良港与冰川地貌：Boston 与 New York City</h3>
+        <ul>
+          <li>
+            <strong>沉降海岸与深水港</strong>：更新世冰川作用与海平面上升在 大西洋
+            沿岸塑造了曲折的海岸线与深水海湾。纽约港（Port of New York and New Jersey）位于 哈德逊河
+            河口，避风条件极佳且航道深邃（主航道已疏浚至 50
+            英尺），使其成为美国东海岸最大的集装箱门户和全美第三大繁忙港口<sup
+              class="footnote-ref"
+              id="fnref-4"
+              ><a href="#fn-4">4</a></sup
+            >。
+          </li>
+          <li>
+            <strong>腹地通达性</strong>：相比于被阿巴拉契亚山脉阻隔的其他东海岸港口，New York City
+            拥有 哈德逊河谷 这一天然低地通道（以及后来的伊利运河），能够低成本连接 五大湖
+            区与中西部内陆市场，奠定了其商业与金融霸权。
+          </li>
+        </ul>
+        <figure class="map-figure map-figure--中" id="lesson1-map-2-figure">
+          <figcaption class="map-caption">
+            纽约州及五大湖东端（涵盖纽约港、哈德逊河谷至伊利湖的完整水陆通道）
+          </figcaption>
+          <div class="map-toolbar">
+            <button class="map-window-btn" type="button" data-open-map>独立地图窗口 ↗</button>
+          </div>
+          <div
+            id="lesson1-map-2"
+            class="shared-map lesson-map"
+            role="img"
+            aria-label="纽约州及五大湖东端（涵盖纽约港、哈德逊河谷至伊利湖的完整水陆通道）"
+          ></div>
+        </figure>
 
-<section class="section"><h2>1. 东北部的城市带：沿海核心与内陆节点</h2><p>美国东北部的大城市沿大西洋海岸和河口密集分布。Boston、New York City、Philadelphia、Baltimore 和 Washington D.C. 连同周边城镇，构成通常称为 <strong>BosWash 城市群</strong>的连续城市化走廊。Scranton 和 Lehigh Valley 位于它的内陆一侧，和沿海城市有联系，却不是同一种城市。</p>
-<div class="grid"><div class="panel"><h3>城市位置与主题图层</h3><div class="toolbar"><button class="btn active" data-theme="base">城市总览</button><button class="btn" data-theme="relief">地形与水系</button><button class="btn" data-theme="transport">交通与铁路</button><button class="btn" data-theme="industry">产业节点</button></div><div id="main-map" class="map"></div><div class="legend"><span class="key"><i class="swatch" style="background:#d95d5d"></i>沿海城市</span><span class="key"><i class="swatch" style="background:#d98a2b"></i>内陆城市</span><span class="key"><i class="swatch" style="background:#3f916b"></i>产业节点</span><span class="key"><i class="swatch" style="background:#8566b8"></i>铁路工程节点</span></div><p class="note">城市点位始终保留；按钮只切换叠加的地形、交通或产业信息。点击城市点查看介绍。</p></div><div class="panel detail" id="city-detail"><h3>选择地图上的城市</h3><p>每个城市都有自己的区位和产业背景。点击地图点位，查看它与周边地区的关系。</p></div></div>
-<div class="city-list"><div class="city-chip"><strong>Boston · Massachusetts</strong>大西洋港口城市，科研、教育和生命科学产业突出。</div><div class="city-chip"><strong>New York City · New York</strong>大型港口与全球金融、商业中心，位于 Hudson River 下游。</div><div class="city-chip"><strong>Philadelphia · Pennsylvania</strong>位于纽约与华盛顿之间，拥有医疗、教育和专业服务产业。</div><div class="city-chip"><strong>Washington D.C.</strong>Potomac River 沿岸的美国联邦首都，国防、外交和政策机构集中。</div><div class="city-chip"><strong>Scranton · Pennsylvania</strong>曾以无烟煤和铁路为经济基础的内陆城市，《The Office》的故事背景。</div><div class="city-chip"><strong>Newark · New Jersey</strong>纽约都市圈西侧的重要城市，连接港口、机场和东北走廊铁路。</div></div>
-<div class="callout">Boston 到 New York City 约 190 英里；New York City 到 Washington D.C. 约 204 英里（直线距离）。铁路和公路沿线的城市与郊区共同构成这条走廊。</div></section>
+        <ul>
+          <li>
+            <strong>知识密集型转型</strong>：Boston
+            同样依赖大西洋港口起家，但在缺乏大宗资源腹地的约束下，依靠早期积累的商业资本投资教育与科研。如今以
+            剑桥（Cambridge）的 Kendall Square 为核心，聚集了 MIT、Harvard
+            以及全美密度最高的生物医药研发机构<sup class="footnote-ref" id="fnref-5"
+              ><a href="#fn-5">5</a></sup
+            >。
+          </li>
+        </ul>
+        <figure class="map-figure map-figure--小" id="lesson1-map-3-figure">
+          <figcaption class="map-caption">
+            大波士顿核心区（波士顿港、查尔斯河口及对岸剑桥市）
+          </figcaption>
+          <div class="map-toolbar">
+            <button class="map-window-btn" type="button" data-open-map>独立地图窗口 ↗</button>
+          </div>
+          <div
+            id="lesson1-map-3"
+            class="shared-map lesson-map"
+            role="img"
+            aria-label="大波士顿核心区（波士顿港、查尔斯河口及对岸剑桥市）"
+          ></div>
+        </figure>
 
-<section class="section"><h2>2. 纽约的港口优势，来自海湾也来自内陆通道</h2><p>纽约并不是简单地“坐落在 Hudson River 河口”。Hudson River 向南流入 Upper New York Bay；纽约港处在 Hudson River、East River 与海湾水道相连的港口体系中。这样的水道组合为港口航运和城市发展提供了条件。</p>
-<div class="two"><article class="panel"><h3>纽约港与 Hudson River</h3><svg class="diagram" viewBox="0 0 520 300" role="img" aria-label="Hudson River、Manhattan、Brooklyn 和 Upper New York Bay 示意图"><rect width="520" height="300" fill="#f7f3eb"/><path d="M0 0H520V300H0Z" fill="#e8f0ef"/><path d="M0 0H520V300H0Z" fill="none" stroke="#b8c9c7"/><path d="M160 0 C155 70 178 125 210 170 C230 205 245 240 260 300" stroke="#75a9bd" stroke-width="35" fill="none"/><path d="M310 0 C290 60 280 115 280 160" stroke="#75a9bd" stroke-width="26" fill="none"/><path d="M175 0 L205 165 L245 300" stroke="#d4c8b4" stroke-width="2" fill="none"/><path d="M310 0 L310 150" stroke="#d4c8b4" stroke-width="2" fill="none"/><text x="95" y="40">New Jersey</text><text x="180" y="78">Hudson River</text><text x="325" y="70">East River</text><text x="220" y="130">Manhattan</text><text x="350" y="210">Brooklyn</text><text x="205" y="265">Upper New York Bay</text><circle cx="230" cy="154" r="5" fill="#c26d3a"/><text x="242" y="150">The Battery</text></svg><p>Manhattan 位于 Hudson River 与 East River 之间；Brooklyn 位于 East River 和 Upper New York Bay 的东侧。港口不是一条河的终点，而是一组相互连接的河流、海湾和航道。</p></article><article class="panel"><h3>河谷如何连接内陆？</h3><svg class="diagram" viewBox="0 0 520 300" role="img" aria-label="Hudson River Valley、Mohawk Valley、Erie Canal 和五大湖通道示意图"><rect width="520" height="300" fill="#f7f3eb"/><path d="M20 30 L130 12 L210 40 L280 20 L500 45 L500 270 L20 270Z" fill="#e5e1d4"/><path d="M70 150 C150 125 190 115 250 130 S350 110 470 95" fill="none" stroke="#75a9bd" stroke-width="15"/><path d="M255 130 C275 165 290 195 310 260" fill="none" stroke="#75a9bd" stroke-width="13"/><path d="M75 150 C160 128 195 115 250 130 S350 110 470 95" fill="none" stroke="#c26d3a" stroke-width="3" stroke-dasharray="7 5"/><text x="40" y="105">Great Lakes</text><text x="190" y="95">Mohawk Valley</text><text x="310" y="80">Erie Canal</text><text x="300" y="185">Hudson River</text><text x="330" y="245">New York City</text><text x="25" y="230">阿巴拉契亚山脉</text><path d="M35 245 L110 190 L155 225 L205 180" stroke="#9b927e" stroke-width="3" fill="none"/><text x="20" y="285">示意图：突出低地通道，不按比例</text></svg><p>阿巴拉契亚山脉横贯美国东部，构成东西向交通的地形障碍。但纽约以北的 Hudson River Valley 与 Mohawk Valley 提供了相对低平的通道。Erie Canal 利用这条通道连接 Hudson River 与五大湖水系，让纽约港更容易接触内陆市场。</p></article></div>
-<div class="callout">Erie Canal 于 1825 年开通，连接 Hudson River 与五大湖水系。它的意义不只是“修了一条运河”，而是降低了纽约与内陆之间的运输成本，扩大了港口能够服务的市场范围。</div></section>
+        <h3>2.2 岭谷地形与能源腹地：Scranton 的兴衰</h3>
+        <ul>
+          <li>
+            <strong>地质禀赋</strong>：Scranton 位于宾夕法尼亚州东北部 阿巴拉契亚山脉 的
+            岭谷区(Ridge-and-Valley Province)，地下蕴藏着全美最丰富的无烟煤（Anthracite）矿床<sup
+              class="footnote-ref"
+              id="fnref-6"
+              ><a href="#fn-6">6</a></sup
+            >。
+          </li>
+          <li>
+            <strong>地形壁垒与工程突破</strong
+            >：山脉与河谷呈东北-西南走向平行排列，早期严重阻碍了煤炭向东海岸运输。1828 年建成的
+            特拉华与哈德逊运河(Delaware and Hudson Canal) 全长 108 英里，通过 108
+            座船闸翻越分水岭，将 Scranton 周边矿区的煤炭运往 哈德逊河，最终顺流而下供应 New York
+            City 的工业与取暖需求<sup class="footnote-ref" id="fnref-7"><a href="#fn-7">7</a></sup
+            >。
+          </li>
+          <li>
+            <strong>产业演替</strong
+            >：随着石油、天然气取代煤炭，以及制造业向低成本地区转移，Scranton
+            经历了去工业化。这一历史背景直接映射在 <em>The Office</em> 中：剧中 Dunder Mifflin
+            是一家依赖传统办公耗材的区域性中型企业，在大型全国连锁零售商与数字化浪潮的双重挤压下艰难求生。
+          </li>
+        </ul>
+        <figure class="map-figure map-figure--中" id="lesson1-map-4-figure">
+          <figcaption class="map-caption">
+            宾夕法尼亚州东北部至纽约州哈德逊河中游（覆盖 Scranton 矿区、特拉华河与哈德逊河之间区域）
+          </figcaption>
+          <div class="map-toolbar">
+            <button class="map-window-btn" type="button" data-open-map>独立地图窗口 ↗</button>
+          </div>
+          <div
+            id="lesson1-map-4"
+            class="shared-map lesson-map"
+            role="img"
+            aria-label="宾夕法尼亚州东北部至纽约州哈德逊河中游（覆盖 Scranton 矿区、特拉华河与哈德逊河之间区域）"
+          ></div>
+        </figure>
 
-<section class="section"><h2>3. Scranton：煤矿在山地，市场在沿海</h2><p>Scranton 位于 Pennsylvania 东北部，是 Lackawanna Valley 的主要城市。这里处在无烟煤矿区，19 世纪依靠煤炭、钢铁相关产业和铁路发展。煤炭要卖到纽约等沿海市场，必须先解决山地运输问题。</p>
-<div class="two"><article class="panel"><h3>从矿区到市场：运河与铁路</h3><svg class="diagram" viewBox="0 0 520 260" role="img" aria-label="Scranton 到 Hudson River 和纽约市场的运输示意"><rect width="520" height="260" fill="#f7f3eb"/><path d="M0 40 L90 10 L170 55 L240 20 L330 60 L420 25 L520 60V260H0Z" fill="#e5e1d4"/><path d="M55 85 C120 110 150 140 230 130 S340 155 420 205" stroke="#75a9bd" stroke-width="12" fill="none"/><path d="M55 85 C120 110 150 140 230 130 S340 155 420 205" stroke="#c26d3a" stroke-width="3" stroke-dasharray="6 5" fill="none"/><circle cx="55" cy="85" r="7" fill="#d98a2b"/><circle cx="230" cy="130" r="7" fill="#8566b8"/><circle cx="420" cy="205" r="7" fill="#d95d5d"/><text x="22" y="65">Scranton 煤矿区</text><text x="170" y="105">运河 / 铁路转运</text><text x="330" y="235">Hudson River 运输网络</text><text x="370" y="185">纽约市场</text><text x="18" y="245">历史运输关系示意，非精确线路</text></svg><p>Delaware and Hudson Canal 于 19 世纪连接 Pennsylvania 东北部煤矿区与 Hudson River 水运网络。运河利用船闸克服水位差；后来铁路逐渐成为更重要的运输方式。地图中的示意线表示历史上的运输联系，不代表一条今天仍完整存在的运河。</p></article><article class="panel"><h3>船闸怎样帮助船只越过高差？</h3><svg class="diagram" viewBox="0 0 520 260" role="img" aria-label="运河船闸工作原理示意"><rect width="520" height="260" fill="#f7f3eb"/><rect x="45" y="90" width="175" height="85" rx="5" fill="#a9c9d1"/><rect x="300" y="45" width="175" height="130" rx="5" fill="#a9c9d1"/><rect x="220" y="90" width="80" height="85" fill="#d8cbb8"/><path d="M220 90V175M300 45V175" stroke="#8566b8" stroke-width="6"/><path d="M80 125H180" stroke="#6b6258" stroke-width="3"/><path d="M340 80H430" stroke="#6b6258" stroke-width="3"/><path d="M250 130V85" stroke="#c26d3a" stroke-width="3"/><path d="M242 94L250 82L258 94" stroke="#c26d3a" stroke-width="3" fill="none"/><text x="65" y="205">低水位水池</text><text x="335" y="205">高水位水池</text><text x="220" y="28">船闸闸门</text><text x="30" y="240">注水或排水改变闸室水位，使船只升降</text></svg><p>船闸是一段可以控制水位的封闭水池。船进入闸室后，闸门关闭，再注水或排水，让闸室水位与另一侧河段齐平，船便能继续航行。它让运河可以跨越地势起伏，但需要持续维护和大量工程设施。</p></article></div>
-<p>煤炭能源地位下降后，Scranton 的传统产业基础收缩。今天它仍是东北 Pennsylvania 的区域服务中心。《The Office》把虚构的 Dunder Mifflin 纸业分公司放在 Scranton，让这座曾经的工业城市成为故事背景；剧集地点与城市真实的历史产业背景并不是一回事。</p></section>
+        <hr />
+        <h2>3. 剧集中的城市空间与区域联系</h2>
+        <h3>3.1 城市内部尺度：从曼哈顿权力核心到布鲁克林社区</h3>
+        <p>
+          通过对比两部背景同在 New York City
+          的剧集，可以清晰观察特大城市内部的功能分区与社会地理差异：
+        </p>
+        <ul>
+          <li>
+            <strong>曼哈顿下城与联邦管辖权（<em>FBI</em>）</strong>：剧中 FBI
+            纽约外勤处位于Manhattan曼哈顿市政中心（Civic Center）的
+            <strong>26 Federal Plaza</strong>（现实中的 Jacob K. Javits Federal Office Building，共
+            41 层，是全美最高的联邦政府大楼）<sup class="footnote-ref" id="fnref-8"
+              ><a href="#fn-8">8</a></sup
+            >。该建筑紧邻华尔街金融区与联邦法院，负责反恐、有组织犯罪和跨州重大案件，体现了 New York
+            City 作为全球经济命脉与国家安全防御前哨的双重属性<sup class="footnote-ref" id="fnref-8"
+              ><a href="#fn-8">8</a></sup
+            >。
+          </li>
+        </ul>
+        <figure class="map-figure map-figure--小" id="lesson1-map-5-figure">
+          <figcaption class="map-caption">
+            纽约曼哈顿下城（Civic Center 市政中心至华尔街金融区街区尺度）
+          </figcaption>
+          <div class="map-toolbar">
+            <button class="map-window-btn" type="button" data-open-map>独立地图窗口 ↗</button>
+          </div>
+          <div
+            id="lesson1-map-5"
+            class="shared-map lesson-map"
+            role="img"
+            aria-label="纽约曼哈顿下城（Civic Center 市政中心至华尔街金融区街区尺度）"
+          ></div>
+        </figure>
 
-<section class="section"><h2>4. 内陆产业并非一种模式：Lehigh Valley 与 New Jersey</h2><p><strong>Lehigh Valley</strong> 是 Pennsylvania 东部的一个区域，核心城市是 Allentown、Bethlehem 和 Easton：Allentown 是区域最大城市，Bethlehem 以历史钢铁工业闻名，Easton 位于 Delaware River 与 Lehigh River 交汇处。三座城市及周边城镇共同构成这个区域，而不是一座城市的不同区。</p>
-<div class="two"><article class="panel"><h3>Lehigh Valley：从钢铁到工业地产与仓储</h3><svg class="diagram" viewBox="0 0 520 245" role="img" aria-label="Lehigh Valley 三座城市和 I-78 示意"><rect width="520" height="245" fill="#f7f3eb"/><path d="M35 160 C130 130 190 155 270 120 S390 120 485 70" stroke="#75a9bd" stroke-width="8" fill="none"/><path d="M30 205 L490 45" stroke="#c26d3a" stroke-width="5" fill="none"/><circle cx="130" cy="170" r="7" fill="#d98a2b"/><circle cx="265" cy="125" r="7" fill="#d98a2b"/><circle cx="405" cy="75" r="7" fill="#d98a2b"/><text x="80" y="190">Allentown</text><text x="225" y="105">Bethlehem</text><text x="390" y="55">Easton</text><text x="235" y="220">I-78：州际高速公路</text><text x="20" y="25">Lehigh Valley · Pennsylvania</text></svg><p>I-78 是连接 Pennsylvania、New Jersey 与纽约都会区方向的州际高速公路编号，不是铁路线路。它让区域仓库和工业园区能够服务东北部人口密集的消费市场。工业地产报告显示，Lehigh Valley 的工业地产市场规模可观；但“仓储面积大”不能直接等同于“所有地方都以物流为主”。</p><p class="note">Savills 2026 年第三季度报告：Lehigh Valley 工业地产空置率为 9.3%。这是工业地产空置率，不是物流就业占比或产值。</p></article><article class="panel"><h3>New Brunswick：具体企业与生命科学设施</h3><p>New Brunswick 是 New Jersey 中部的一座城市，也是 Rutgers University 主校区所在地。Johnson & Johnson 的全球总部设在这里。2026 年，Johnson & Johnson 在 New Brunswick 的 HELIX 创新园区开设创新中心，为早期医疗与生命科学企业提供实验室和办公空间。</p><p>这能说明 New Brunswick 有明确的制药和生命科学产业基础，但不足以证明 New Brunswick 到 Rahway 之间形成了一条连续的“制药走廊”。Rahway 也是 Merck 总部所在地；两处企业节点可以并列比较，不应把中间所有地区都说成同一产业集群。</p><div class="callout">这里比较的是两个具体城市节点：New Brunswick 的 Johnson & Johnson 与 Rahway 的 Merck。企业总部、大学、医院和实验室的邻近关系，才是讨论生命科学集聚时需要进一步核实的证据。</div></article></div></section>
+        <ul>
+          <li>
+            <strong>外围行政区的社区肌理（<em>Brooklyn Nine-Nine</em>）</strong>：剧中的虚构第 99
+            分局取景于现实中的纽约市警察局第 78 分局（位于Brooklyn布鲁克林区 65 6th
+            Avenue），其辖区涵盖 Park Slope、Prospect Heights 以及历史上的工业水道 Gowanus
+            运河周边<sup class="footnote-ref" id="fnref-9"><a href="#fn-9">9</a></sup
+            >。这反映了大都市外围行政区从 19
+            世纪工业仓储与工人社区向当代高密度多元居住区演变的城市更新轨迹。
+          </li>
+        </ul>
+        <figure class="map-figure map-figure--小" id="lesson1-map-6-figure">
+          <figcaption class="map-caption">
+            纽约布鲁克林区中北部（涵盖 6th Avenue 周边及 Gowanus 运河至东河沿岸）
+          </figcaption>
+          <div class="map-toolbar">
+            <button class="map-window-btn" type="button" data-open-map>独立地图窗口 ↗</button>
+          </div>
+          <div
+            id="lesson1-map-6"
+            class="shared-map lesson-map"
+            role="img"
+            aria-label="纽约布鲁克林区中北部（涵盖 6th Avenue 周边及 Gowanus 运河至东河沿岸）"
+          ></div>
+        </figure>
 
-<section class="section"><h2>5. 纽约市内部：同一座城市，不同的空间功能</h2><p>纽约市由五个行政区组成。Manhattan 是金融、商业和大量联邦机构所在地；Brooklyn 面积大、人口多，包含住宅社区、商业街区和旧工业滨水区。两者都属于纽约市，不能把 Brooklyn 简化成 Manhattan 的外围。</p>
-<div class="grid"><article class="panel"><h3>纽约市局部地图</h3><svg class="diagram" viewBox="0 0 560 420" role="img" aria-label="纽约市 Manhattan、Brooklyn、Hudson River、East River 与剧情地点示意图"><rect width="560" height="420" fill="#e8f0ef"/><path d="M0 0H560V420H0Z" fill="#e8f0ef"/><path d="M0 0H205L225 85L245 170L275 255L300 420H0Z" fill="#e8e1d4"/><path d="M330 0H560V420H300L275 255L245 170L225 85Z" fill="#e8e1d4"/><path d="M205 0L225 85L245 170L275 255L300 420" stroke="#75a9bd" stroke-width="26" fill="none"/><path d="M330 0L300 110L275 190" stroke="#75a9bd" stroke-width="22" fill="none"/><path d="M225 85L330 0" stroke="#75a9bd" stroke-width="15" fill="none"/><text x="75" y="55">New Jersey</text><text x="150" y="145">Hudson River</text><text x="335" y="75">East River</text><text x="255" y="125">Manhattan</text><text x="395" y="270">Brooklyn</text><text x="205" y="385">Upper New York Bay</text><circle cx="248" cy="165" r="7" fill="#c26d3a"/><text x="260" y="160">26 Federal Plaza</text><circle cx="395" cy="265" r="7" fill="#8566b8"/><text x="405" y="260">虚构 99 分局区域</text><text x="20" y="405">示意位置，不表示真实剧组拍摄地点</text></svg><p><strong>FBI：</strong>纽约外勤处设在 Manhattan 下城的 26 Federal Plaza，靠近 Civic Center 的联邦法院和政府机构。剧中联邦调查工作与这座城市的金融、交通和政府机构网络相连。</p><p><strong>Brooklyn Nine-Nine：</strong>虚构的 99 分局设定在 Brooklyn。它不是现实中的具体警局地址；图上标记只表示剧情所在行政区的大致范围。</p></article><article class="panel"><h3>为什么同城也会有不同的城市景观？</h3><p>Manhattan 南部集中了金融机构、联邦办公楼和大型交通枢纽，土地开发强度高，办公与商业功能密集。Brooklyn 的空间更大，住宅社区、商业街、工业遗产和滨水更新项目并存。</p><p>从 Manhattan 跨过 East River 到 Brooklyn，变化不是“从中心到了郊区”，而是进入同一大都市内部另一种历史形成的土地利用结构。</p><div class="callout">地图中的 26 Federal Plaza 是现实地点；99 分局是虚构地点。两者不能用同一种地图符号混为一谈。</div></article></div></section>
+        <h3>3.2 跨城走廊尺度：东北走廊(Northeast Corridor) 的通勤与联动</h3>
+        <ul>
+          <li>
+            <strong>空间距离与交通动脉</strong>：Boston 至 New York City 约 231 英里（372
+            公里），New York City 至 Washington D.C. 约 226 英里（364 公里）<sup
+              class="footnote-ref"
+              id="fnref-10"
+              ><a href="#fn-10">10</a></sup
+            >。贯通全线的 95 号州际公路（I-95）与美铁（Amtrak）<strong
+              >东北走廊(Northeast Corridor)</strong
+            >
+            铁路是全美最繁忙的客运通道。
+          </li>
+          <li>
+            <strong>时间距离压缩</strong>：搭乘 Amtrak 的 Acela 高速列车，从 New York City 前往
+            Washington D.C. 仅需约 2 小时 45 分钟至 3
+            小时，在两城之间的航空与铁路客运市场中占据了高达 83% 的份额<sup
+              class="footnote-ref"
+              id="fnref-10"
+              ><a href="#fn-10">10</a></sup
+            >。这种高频次的人员流动支撑了 Washington D.C. 的政策制定者、New York City 的金融资本与
+            Boston 的科研人才之间的紧密协作。
+          </li>
+          <li>
+            <strong>核心与腹地的心理及空间距离</strong>：在 <em>The Office</em> 中，总部位于 New
+            York City 曼哈顿（高管 Jan Levinson 与 David Wallace 所在地），而分公司位于约 120
+            英里外的 Scranton（车程约 2 至 2.5 小时）。虽然直线距离不远，但翻越波科诺山脉（Pocono
+            Mountains）的地形差异，造成了沿海全球化大都市与内陆传统小城之间鲜明的经济节奏与文化反差。
+          </li>
+        </ul>
+        <figure class="map-figure map-figure--大" id="lesson1-map-7-figure">
+          <figcaption class="map-caption">
+            美国东北部综合交通网（北起 Boston，南至 Washington D.C.，西北延伸至 Scranton）
+          </figcaption>
+          <div class="map-toolbar">
+            <button class="map-window-btn" type="button" data-open-map>独立地图窗口 ↗</button>
+          </div>
+          <div
+            id="lesson1-map-7"
+            class="shared-map lesson-map"
+            role="img"
+            aria-label="美国东北部综合交通网（北起 Boston，南至 Washington D.C.，西北延伸至 Scranton）"
+          ></div>
+        </figure>
 
-<section class="section"><h2>6. 今天的东北走廊：铁路瓶颈与 Gateway Program</h2><p>Newark 是 New Jersey 最大城市之一，位于纽约都会区西侧，拥有 Newark Penn Station、Newark Liberty International Airport 和港口相关设施。它是连接纽约、New Jersey 内陆和 Philadelphia 方向的重要交通节点。</p>
-<div class="two"><article class="panel"><h3>Gateway 工程涉及哪些地点？</h3><svg class="diagram" viewBox="0 0 560 250" role="img" aria-label="Gateway Program 相关铁路节点示意"><rect width="560" height="250" fill="#f7f3eb"/><path d="M45 125H515" stroke="#8566b8" stroke-width="5" fill="none"/><path d="M310 125Q360 80 405 125" stroke="#75a9bd" stroke-width="16" fill="none"/><circle cx="75" cy="125" r="8" fill="#8566b8"/><circle cx="230" cy="125" r="8" fill="#8566b8"/><circle cx="405" cy="125" r="8" fill="#8566b8"/><circle cx="500" cy="125" r="8" fill="#8566b8"/><text x="35" y="95">Newark Penn</text><text x="185" y="95">Secaucus Junction</text><text x="350" y="65">Hudson Tunnel</text><text x="450" y="95">New York Penn</text><text x="40" y="190">New Jersey</text><text x="410" y="190">Manhattan</text><text x="20" y="230">简化示意：非工程测绘线路，节点用于说明跨河铁路联系</text></svg><p>Gateway Program 是一组改善 New Jersey 与 Manhattan 之间 Northeast Corridor 铁路基础设施的工程。核心之一是建设新的双管 Hudson Tunnel，穿过 Hudson River 连接 New Jersey 与 New York Penn Station，并修复现有 North River Tunnel。</p><p>Gateway 官方介绍称，Newark 至 New York Penn Station 这一约 10 英里的区段每天承载约 450 列列车和约 200,000 人次出行。高频线路依赖少数跨河设施，因此隧道故障会影响整条走廊。</p></article><article class="panel"><h3>别把不同工程混成一条线</h3><p>Portal North Bridge 是 Gateway 相关计划中的另一项铁路工程，但它跨越的是 Hackensack River，不是 Hudson River。它与 Hudson Tunnel 都服务于 Northeast Corridor，但地理位置和工程内容不同。</p><p>图中紫色线代表跨区域铁路联系的简化示意，节点分别标出 Newark Penn Station、Secaucus Junction、Hudson Tunnel 和 New York Penn Station；它不是地铁线路，也不表示施工中的精确轨迹。</p><div class="callout">城市群越依赖高频交通，关键基础设施越重要。Gateway 的意义是提高跨河铁路的容量与可靠性，而不是单纯缩短两座城市之间的距离。</div></article></div></section>
+        <hr />
+        <h2>4. 辨析：事实与常见误区</h2>
+        <table>
+          <thead>
+            <tr>
+              <th style="text-align: left">常见误解 (Assumption)</th>
+              <th style="text-align: left">地理与历史事实 (Verified Fact)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="text-align: left">
+                <strong>误区 1</strong>：BosWash 是一座行政上合并的超级城市。
+              </td>
+              <td style="text-align: left">
+                <strong>事实</strong>：它是由多个独立大都市区（MSA）在空间上连续蔓延形成的
+                <strong>功能性城市群</strong
+                >，跨越十余个州级行政区，各州税收、法律与基建标准依然独立。
+              </td>
+            </tr>
+            <tr>
+              <td style="text-align: left">
+                <strong>误区 2</strong>：<em>Brooklyn Nine-Nine</em> 的 99 分局位于 Manhattan。
+              </td>
+              <td style="text-align: left">
+                <strong>事实</strong>：虽然片头出现了曼哈顿警局总部（1 Police
+                Plaza）的彩蛋地址，但剧情设定与外景建筑均位于一河之隔的
+                <strong>Brooklyn</strong>，代表大纽约市的外围人口大区<sup
+                  class="footnote-ref"
+                  id="fnref-9"
+                  ><a href="#fn-9">9</a></sup
+                >。
+              </td>
+            </tr>
+            <tr>
+              <td style="text-align: left">
+                <strong>误区 3</strong>：Scranton 的衰落仅仅是因为造纸业过时。
+              </td>
+              <td style="text-align: left">
+                <strong>事实</strong>：造纸与办公用品只是 <em>The Office</em> 的叙事载体；Scranton
+                现实中的经济转折点是 20 世纪中叶
+                <strong>无烟煤能源地位的丧失</strong> 与传统铁路货运网络的萎缩<sup
+                  class="footnote-ref"
+                  id="fnref-6"
+                  ><a href="#fn-6">6</a></sup
+                ><sup class="footnote-ref" id="fnref-7"><a href="#fn-7">7</a></sup
+                >。
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <hr />
+        <h2>5. 知识巩固与深度思考 (Storage Strength Check)</h2>
+        <p>
+          为了将本课的空间逻辑转化为长期记忆，请尝试回答以下三个基于真实地理情境的问题（不依赖死记硬背，重点在于因果推理）：
+        </p>
+        <ol>
+          <li>
+            <strong>港口区位对比</strong>：为什么在 19 世纪，New York City 能够超越同样拥有良港的
+            Boston，成为北美第一大贸易与金融中心？（提示：结合 阿巴拉契亚山脉 与 哈德逊河谷
+            的地形特征思考。）
+          </li>
+          <li>
+            <strong>交通方式选择</strong>：在 <em>FBI</em> 剧情中，探员需要从 26 Federal Plaza
+            紧急前往 Washington D.C. 与总部高层会面。相比于搭乘短途航班，为什么选择 Amtrak Acela
+            列车往往更具确定性？（提示：考虑市中心到机场的地面拥堵与空间位置。）
+          </li>
+          <li>
+            <strong>资源与城市生命周期</strong>：假设 1828 年没有修建连接 宾夕法尼亚州 与 哈德逊河
+            的运河与重力铁路，Scranton 及其周边的无烟煤产区在 19 世纪的发展会面临什么地理瓶颈？
+          </li>
+        </ol>
+        <hr />
+        <h2>6. 拓展延伸：内陆腹地演化与当代商业地理格局</h2>
+        <p>
+          如果说 <em>The Office</em> 展现了 20 世纪末至 21
+          世纪初传统内陆工业小城的阵痛，那么放眼当今的 美国东北部
+          经济版图，沿海核心城市与内陆腹地正在经历新一轮的“职能重组”。这种重组清晰地体现在标普
+          500（S&amp;P 500）巨头总部的空间选址，以及近期的基建与算力热潮中。
+        </p>
+        <h3>6.1 内陆腹地的多元转型：不止于 Scranton</h3>
+        <p>
+          在 宾夕法尼亚州
+          东部及周边内陆，不同城市依据各自与沿海港口的距离及地形条件，走出了截然不同的转型路径：
+        </p>
+        <ul>
+          <li>
+            <strong>现代供应链与物流帝国：利哈伊谷 (Lehigh Valley, PA)</strong>
+            <ul>
+              <li>
+                <strong>城市构成与区位</strong>：以 Allentown、Bethlehem 和 Easton 为核心，位于
+                Scranton 以南约 60 英里，紧邻 78 号州际公路（I-78）<sup
+                  class="footnote-ref"
+                  id="fnref-11"
+                  ><a href="#fn-11">11</a></sup
+                >。
+              </li>
+              <li>
+                <strong>经济地理逻辑</strong>：历史上，Bethlehem 曾是全美第二大钢铁巨头（Bethlehem
+                Steel）的所在地，与 Scranton 一样依赖煤炭与重工业。但凭借距离纽约港（Port of New
+                York and New Jersey）仅约 60
+                英里的优势，以及卡车单日往返即可覆盖美国东北部与加拿大约 1
+                亿消费人口的辐射半径，这里已转型为全美最重要的电商仓储与多式联运（Intermodal）中心之一，聚集了
+                Amazon、Walmart 等巨头的超大型履约中心<sup class="footnote-ref" id="fnref-11"
+                  ><a href="#fn-11">11</a></sup
+                ><sup class="footnote-ref" id="fnref-12"><a href="#fn-12">12</a></sup
+                >。
+              </li>
+            </ul>
+          </li>
+          <li>
+            <strong>医药制造业重镇：纽瓦克至新不伦瑞克走廊 (New Jersey 内陆带)</strong>
+            <ul>
+              <li>
+                <strong>空间特征</strong>：位于 New York City 与 Philadelphia
+                之间的新泽西州内陆地带（如 New Brunswick、Rahway 一带）。
+              </li>
+              <li>
+                <strong>经济地理逻辑</strong>：依托 东北走廊
+                的高铁与高速公路网，既能低成本获取制造与实验室用地，又能无缝共享纽约的金融融资与费城/波士顿的医学临床资源，形成了全美最密集的制药企业集群。
+              </li>
+            </ul>
+          </li>
+        </ul>
+        <figure class="map-figure map-figure--中" id="lesson1-map-8-figure">
+          <figcaption class="map-caption">
+            宾夕法尼亚州东部、新泽西州全境及纽约港（北含 Scranton，南至 Philadelphia，东至纽约港）
+          </figcaption>
+          <div class="map-toolbar">
+            <button class="map-window-btn" type="button" data-open-map>独立地图窗口 ↗</button>
+          </div>
+          <div
+            id="lesson1-map-8"
+            class="shared-map lesson-map"
+            role="img"
+            aria-label="宾夕法尼亚州东部、新泽西州全境及纽约港（北含 Scranton，南至 Philadelphia，东至纽约港）"
+          ></div>
+        </figure>
 
-<section class="section"><h2>检查你的地理推理</h2><div class="quiz"><strong>为什么 Erie Canal 对纽约港的发展很重要？</strong><button data-correct="0">它把 Hudson River 与五大湖水系连接起来，扩大了纽约港的内陆市场。</button><button data-correct="1">它让纽约成为美国首都。</button><button data-correct="2">它绕开了所有阿巴拉契亚山脉。</button><div class="feedback">正确。运河借助 Mohawk Valley 等低地通道连接 Hudson River 与五大湖，使纽约更容易服务内陆市场。</div></div><div class="quiz"><strong>为什么 Scranton 的煤炭资源没有自动保证长期繁荣？</strong><button data-correct="0">资源必须通过运输网络送到市场，而且能源需求和产业结构会变化。</button><button data-correct="1">因为 Scranton 位于海岸线上。</button><button data-correct="2">因为煤炭无法通过铁路运输。</button><div class="feedback">正确。资源价值取决于市场需求、运输成本和替代能源；这些条件变化会改变城市的经济基础。</div></div></section>
+        <hr />
+        <h3>6.2 S&amp;P 500 巨头总部：沿海走廊的“三足鼎立”</h3>
+        <p>
+          截至 2026 年底，在全美 500 家核心上市公司中，仅纽约州（47 家，其中 36 家集中于
+          Manhattan）、马萨诸塞州（20 家）、宾夕法尼亚州（17 家）、弗吉尼亚州（16
+          家）和康涅狄格州（16 家）就占据了全美超过五分之一的 S&amp;P 500 总部<sup
+            class="footnote-ref"
+            id="fnref-13"
+            ><a href="#fn-13">13</a></sup
+          >。它们的空间分布高度契合各城市的核心禀赋：
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th style="text-align: left">城市 / 都市圈</th>
+              <th style="text-align: left">代表性 S&amp;P 500 企业</th>
+              <th style="text-align: left">总部选址的地理与经济动因</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="text-align: left"><strong>New York City</strong>（及周边三州区）</td>
+              <td style="text-align: left">
+                <strong>JPMorgan Chase</strong>、<strong>Morgan Stanley</strong
+                >、<strong>Mastercard</strong>（位于纽约州 Purchase）、<strong
+                  >Johnson &amp; Johnson</strong
+                >（位于新泽西州 New Brunswick）<sup class="footnote-ref" id="fnref-13"
+                  ><a href="#fn-13">13</a></sup
+                >
+              </td>
+              <td style="text-align: left">
+                <strong>全球资本与市场定价权</strong
+                >：紧邻华尔街与全球最大外汇/证券交易生态，便于跨国资本调度与高端法律、会计服务协作。
+              </td>
+            </tr>
+            <tr>
+              <td style="text-align: left"><strong>Boston</strong>（及大波士顿地区）</td>
+              <td style="text-align: left">
+                <strong>Thermo Fisher Scientific</strong>（赛默飞世尔）、<strong>GE Vernova</strong
+                >（通用电气能源业务）、<strong>Analog Devices</strong
+                ><sup class="footnote-ref" id="fnref-13"><a href="#fn-13">13</a></sup>
+              </td>
+              <td style="text-align: left">
+                <strong>硬科技与生命科学策源地</strong>：依托 MIT 与 Harvard
+                的科研溢出效应，形成“高校实验室—风险投资—精密仪器与能源科技总部”的闭环。
+              </td>
+            </tr>
+            <tr>
+              <td style="text-align: left"><strong>Washington D.C.</strong>（及北弗吉尼亚圈）</td>
+              <td style="text-align: left">
+                <strong>RTX Corporation</strong>（雷神技术，位于
+                Arlington）、<strong>Boeing</strong>（波音全球总部，位于 Arlington）、<strong
+                  >General Dynamics</strong
+                ><sup class="footnote-ref" id="fnref-13"><a href="#fn-13">13</a></sup>
+              </td>
+              <td style="text-align: left">
+                <strong>联邦采购与国防外交中枢</strong
+                >：五角大楼与联邦各大部委就近分布，企业将总部迁至此地（如波音近年将总部从芝加哥迁至北弗吉尼亚）旨在贴近核心政府客户与政策制定者。
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <figure class="map-figure map-figure--中" id="lesson1-map-9-figure">
+          <figcaption class="map-caption">
+            大波士顿、大纽约三州区、大华盛顿北弗吉尼亚三大都市圈总览
+          </figcaption>
+          <div class="map-toolbar">
+            <button class="map-window-btn" type="button" data-open-map>独立地图窗口 ↗</button>
+          </div>
+          <div
+            id="lesson1-map-9"
+            class="shared-map lesson-map"
+            role="img"
+            aria-label="大波士顿、大纽约三州区、大华盛顿北弗吉尼亚三大都市圈总览"
+          ></div>
+        </figure>
 
-<section class="section"><h2>资料来源</h2><ul class="refs"><li><a href="https://parks.ny.gov/blog/celebrating-200-years-along-erie-canal" target="_blank" rel="noreferrer">New York State Parks：Erie Canal 200 周年</a>——运河连接 Hudson River 与五大湖，并利用 Mohawk 与 Hudson River valleys 的低地通道。</li><li><a href="https://nauticalcharts.noaa.gov/publications/coast-pilot/files/cp2/CPB2_WEB.pdf" target="_blank" rel="noreferrer">NOAA Coast Pilot</a>——Hudson River 流入 Upper New York Bay 的水道关系。</li><li><a href="https://www.gatewayprogram.org/aboutgateway.html" target="_blank" rel="noreferrer">Gateway Program：About Gateway</a>——Hudson Tunnel、铁路区段长度、列车与客流数据。</li><li><a href="https://www.savills.com/research_articles/255800/395120-0" target="_blank" rel="noreferrer">Savills：PA I-81/I-78 Corridor Industrial Market Report，2026 Q3</a>——Lehigh Valley 工业地产市场数据。</li><li><a href="https://www.jnj.com/media-center/library/corporate" target="_blank" rel="noreferrer">Johnson & Johnson：Corporate Information</a>——全球总部所在地。</li><li><a href="https://www.jnj.com/our-company/advancing-innovation-in-johnson-johnsons-hometown" target="_blank" rel="noreferrer">Johnson & Johnson：Advancing innovation in its hometown</a>——New Brunswick HELIX 创新设施。</li></ul><p class="muted">地图中的局部线路和地形图均为教学示意，非测绘数据；企业和工程信息以所链接来源为准。</p></section>
-</main>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-<script>
-const cities=[
-{id:"Boston",lat:42.3601,lon:-71.0589,kind:"coast",intro:"Boston 是 Massachusetts 的沿海港口城市，今天以高等教育、科研、医疗和生命科学产业著称。",detail:"Cambridge 位于 Charles River 对岸，MIT、Harvard 和 Kendall Square 等机构与企业构成科研和生物医药网络。",shows:"Boston Legal；Grey's Anatomy",dist:"至 New York City 约 190 英里（直线）"},
-{id:"New York City",lat:40.7128,lon:-74.006,kind:"coast",intro:"New York City 位于 Hudson River 下游和 Upper New York Bay 周边，是美国重要的港口、金融、商业与传媒中心。",detail:"Hudson River 向南流入 Upper New York Bay；Erie Canal 后来把这套港口水道连接到五大湖腹地。",shows:"FBI；Brooklyn Nine-Nine；The Office",dist:"至 Washington D.C. 约 204 英里（直线）"},
-{id:"Philadelphia",lat:39.9526,lon:-75.1652,kind:"coast",intro:"Philadelphia 位于 Pennsylvania 东南部、Delaware River 沿岸，是东北走廊的重要城市。",detail:"医疗、大学、专业服务和制造业共同构成其区域经济。",shows:"走廊参照城市",dist:"位于 New York 与 Washington D.C. 之间"},
-{id:"Washington D.C.",lat:38.9072,lon:-77.0369,kind:"coast",intro:"Washington D.C. 位于 Potomac River 沿岸，是美国联邦首都。",detail:"联邦政府、国防、外交、政策研究和相关专业服务是其重要经济活动。",shows:"Line of Fire；FBI",dist:"至 New York City 约 204 英里（直线）"},
-{id:"Scranton",lat:41.409,lon:-75.6624,kind:"inland",intro:"Scranton 是 Pennsylvania 东北部 Lackawanna Valley 的主要城市，曾是无烟煤开采和铁路工业中心。",detail:"煤矿区与沿海消费市场之间的运输联系，曾由运河和铁路支撑；能源结构变化后，传统产业基础收缩。",shows:"The Office",dist:"至 New York City 约 120 英里"},
-{id:"Lehigh Valley",lat:40.6023,lon:-75.4714,kind:"industry",intro:"Lehigh Valley 是 Pennsylvania 东部区域，由 Allentown、Bethlehem、Easton 等城市及周边社区组成。",detail:"钢铁工业遗产与今天的工业地产、仓储和运输活动并存；I-78 将其连接到 New Jersey 和纽约都会区方向。",shows:"区域产业案例",dist:"位于 Philadelphia 与 Scranton 之间"},
-{id:"Newark",lat:40.7357,lon:-74.1724,kind:"infra",intro:"Newark 是 New Jersey 最大城市之一，位于纽约都会区西侧。",detail:"Newark Penn Station、机场、港口和 Northeast Corridor 铁路让它成为区域交通节点。",shows:"Gateway Program 工程节点",dist:"Gateway 相关铁路区段至 New York Penn 约 10 英里"},
-{id:"New Brunswick",lat:40.4862,lon:-74.4518,kind:"industry",intro:"New Brunswick 是 New Jersey 中部城市，也是 Rutgers University 主校区所在地。",detail:"Johnson & Johnson 全球总部位于此地，HELIX 创新园区为医疗与生命科学企业提供研发空间。",shows:"Johnson & Johnson 总部",dist:"位于 New York 与 Philadelphia 之间"},
-{id:"Rahway",lat:40.6082,lon:-74.2776,kind:"industry",intro:"Rahway 是 New Jersey 北部的一座城市，位于 Newark 与 New Brunswick 之间。",detail:"Merck 全球总部位于 Rahway。它与 New Brunswick 是两个可比较的企业节点，但不能据此推断两城之间形成连续的制药产业带。",shows:"Merck 总部",dist:"位于 New Jersey 北部走廊"}
-];
-const map=L.map("main-map",{scrollWheelZoom:false}).setView([40.55,-74.9],6);
-L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",{attribution:"&copy; OpenStreetMap &copy; CARTO",subdomains:"abcd",maxZoom:19}).addTo(map);
-const cityLayer=L.layerGroup().addTo(map),topicLayer=L.layerGroup().addTo(map);
-const colors={coast:"#d95d5d",inland:"#d98a2b",industry:"#3f916b",infra:"#8566b8"};
-function renderCities(){cityLayer.clearLayers();cities.forEach(c=>{const marker=L.circleMarker([c.lat,c.lon],{radius:6,color:"#fff",weight:2,fillColor:colors[c.kind],fillOpacity:.95}).addTo(cityLayer);marker.bindTooltip(c.id,{permanent:true,direction:"top",offset:[0,-5],className:"city-label"});marker.on("click",()=>showCity(c));});}
-function showCity(c){document.getElementById("city-detail").innerHTML="<h3>"+c.id+"</h3><p class='region'>"+c.intro+"</p><p>"+c.detail+"</p><p><strong>相关剧集或现实线索：</strong>"+c.shows+"</p><p class='note'>距离参照："+c.dist+"</p>";}
-function addLine(points,color,weight,dash){L.polyline(points,{color,weight,dashArray:dash||null,opacity:.9}).addTo(topicLayer);}
-const hudson=[[43.3,-73.7],[42.2,-73.8],[41.5,-73.9],[40.7,-74.0]];
-const erie=[[42.8,-78.8],[42.9,-77.8],[43.0,-76.1],[43.1,-75.3],[42.9,-74.0],[42.4,-73.7]];
-const appalachians=[[41.8,-77.8],[40.8,-77.5],[39.8,-78.2],[38.8,-78.0]];
-function setTheme(theme){topicLayer.clearLayers();document.querySelectorAll("[data-theme]").forEach(b=>b.classList.toggle("active",b.dataset.theme===theme));if(theme==="relief"){addLine(hudson,"#4d91b5",5);addLine(erie,"#c26d3a",4,"7 5");addLine(appalachians,"#8d806c",5,"3 7");L.marker([43.0,-75.9]).addTo(topicLayer).bindTooltip("Mohawk Valley");L.marker([42.8,-78.8]).addTo(topicLayer).bindTooltip("五大湖方向");}if(theme==="transport"){addLine([[42.36,-71.06],[40.71,-74.0],[39.95,-75.16],[38.91,-77.04]],"#8566b8",4);addLine([[41.41,-75.66],[41.0,-75.2],[40.6,-75.47]],"#c26d3a",4,"6 5");L.marker([40.7357,-74.1724]).addTo(topicLayer).bindTooltip("Newark Penn Station");L.marker([40.76,-74.07]).addTo(topicLayer).bindTooltip("Secaucus Junction");L.marker([40.75,-73.99]).addTo(topicLayer).bindTooltip("New York Penn Station");}if(theme==="industry"){cities.filter(c=>c.kind==="industry"||c.kind==="infra").forEach(c=>L.circleMarker([c.lat,c.lon],{radius:11,color:colors[c.kind],weight:2,fill:false}).addTo(topicLayer).bindTooltip(c.id));L.circle([40.6,-75.47],{radius:18000,color:"#3f916b",weight:2,fillOpacity:.05}).addTo(topicLayer).bindTooltip("Lehigh Valley 工业地产区域示意");}}
-renderCities();setTheme("base");showCity(cities[0]);
-document.querySelectorAll("[data-theme]").forEach(b=>b.addEventListener("click",()=>setTheme(b.dataset.theme)));
-document.querySelectorAll(".quiz button").forEach(btn=>btn.addEventListener("click",()=>{const box=btn.parentElement;box.querySelectorAll("button").forEach(b=>b.style.borderColor="");btn.style.borderColor=btn.dataset.correct==="0"?"#3f916b":"#d95d5d";box.querySelector(".feedback").style.display="block";}));
-</script></body></html>
+        <hr />
+        <h3>6.3 当代热点与空间博弈 (2025–2026 观察)</h3>
+        <h4>1. 北弗吉尼亚“数据中心走廊” (Data Center Alley) 与 AI 算力瓶颈</h4>
+        <ul>
+          <li>
+            <strong>空间位置</strong>：位于 Washington D.C. 西侧约 30
+            英里的弗吉尼亚州劳登县（Loudoun County，以 Ashburn 为核心）<sup
+              class="footnote-ref"
+              id="fnref-14"
+              ><a href="#fn-14">14</a></sup
+            >。
+          </li>
+          <li>
+            <strong>地理与时代热点</strong>：这里承载了全球高达 70% 的互联网骨干流量，汇聚了
+            Google、Amazon (AWS) 与 Microsoft 的超大规模数据中心<sup
+              class="footnote-ref"
+              id="fnref-15"
+              ><a href="#fn-15">15</a></sup
+            ><sup class="footnote-ref" id="fnref-16"><a href="#fn-16">16</a></sup
+            >。早期选址得益于冷战时期遗留的跨大西洋海底光缆接入点、平坦土地与较低电价；但在
+            2025–2026 年 AI
+            大模型训练引发的算力扩张中，高密度数据中心对电力电网与冷却水资源的惊人消耗，正引发当地社区、环保组织与联邦人工智能基建政策之间的激烈博弈，弗吉尼亚州政府甚至为此专门调整了针对超大电力用户的费率等级（如
+            Dominion Energy 推出的 GS-5 费率标准）与税收豁免评估<sup
+              class="footnote-ref"
+              id="fnref-15"
+              ><a href="#fn-15">15</a></sup
+            ><sup class="footnote-ref" id="fnref-16"><a href="#fn-16">16</a></sup
+            ><sup class="footnote-ref" id="fnref-17"><a href="#fn-17">17</a></sup
+            >。
+          </li>
+        </ul>
+        <figure class="map-figure map-figure--小" id="lesson1-map-10-figure">
+          <figcaption class="map-caption">
+            华盛顿特区及西侧北弗吉尼亚劳登县（Loudoun County）
+          </figcaption>
+          <div class="map-toolbar">
+            <button class="map-window-btn" type="button" data-open-map>独立地图窗口 ↗</button>
+          </div>
+          <div
+            id="lesson1-map-10"
+            class="shared-map lesson-map"
+            role="img"
+            aria-label="华盛顿特区及西侧北弗吉尼亚劳登县（Loudoun County）"
+          ></div>
+        </figure>
+
+        <h4>2. 东北走廊百年基建大升级：门户计划 (Gateway Program)</h4>
+        <ul>
+          <li>
+            <strong>空间痛点</strong>：连接新泽西州 Newark 与纽约曼哈顿 Penn Station 的这段 10
+            英里铁路是 东北走廊
+            最关键的咽喉，长期受制于百年前修建的双向单轨隧道与老旧开启桥，一旦发生故障便会导致全线瘫痪<sup
+              class="footnote-ref"
+              id="fnref-18"
+              ><a href="#fn-18">18</a></sup
+            ><sup class="footnote-ref" id="fnref-19"><a href="#fn-19">19</a></sup
+            >。
+          </li>
+          <li>
+            <strong>最新进展</strong>：作为全美最受关注的基建项目之一，耗资 23 亿美元的
+            <strong>Portal North Bridge</strong>（横跨哈肯萨克河的新型固定高架双轨铁路桥）于
+            <strong>2026 年 11 月正式全面通车</strong
+            >，彻底终结了过去轮船通行时必须开启桥面、迫使美铁列车停运百年的历史<sup
+              class="footnote-ref"
+              id="fnref-19"
+              ><a href="#fn-19">19</a></sup
+            >。与此同时，联邦交通部在 2026 年追加了数十亿美元资金用于推进新哈德逊河隧道（预计 2035
+            年完工）以及纽约 Penn Station 与华盛顿 Union Station 的枢纽改造，进一步巩固了 美国东北部
+            核心城市群的“一小时至三小时”陆上通勤效率<sup class="footnote-ref" id="fnref-18"
+              ><a href="#fn-18">18</a></sup
+            ><sup class="footnote-ref" id="fnref-20"><a href="#fn-20">20</a></sup
+            >。
+          </li>
+        </ul>
+        <figure class="map-figure map-figure--小" id="lesson1-map-11-figure">
+          <figcaption class="map-caption">
+            新泽西州 Newark 至纽约曼哈顿中城 Penn Station 之间的跨水铁路走廊
+          </figcaption>
+          <div class="map-toolbar">
+            <button class="map-window-btn" type="button" data-open-map>独立地图窗口 ↗</button>
+          </div>
+          <div
+            id="lesson1-map-11"
+            class="shared-map lesson-map"
+            role="img"
+            aria-label="新泽西州 Newark 至纽约曼哈顿中城 Penn Station 之间的跨水铁路走廊"
+          ></div>
+        </figure>
+
+        <hr />
+        <h2>参考文献与数据来源 (References)</h2>
+        <section class="footnotes">
+          <ol>
+            <li id="fn-1">
+              <p>
+                Gottmann, Jean.
+                <em>Megalopolis: The Urbanized Northeastern Seaboard of the United States</em>.
+                Twentieth Century Fund, 1961. 参见
+                <a href="https://wikipedia.org" title="Northeast megalopolis Jean Gottmann"
+                  >Wikipedia: Northeast megalopolis</a
+                >。<a href="#fnref-1" class="footnote">&#8617;</a>
+              </p>
+            </li>
+            <li id="fn-2">
+              <p>
+                U.S. Census Bureau &amp; Regional Plan Association 数据汇总，参见
+                <a href="https://wikipedia.org" title="Northeast megalopolis population GDP density"
+                  >Wikipedia: Northeast megalopolis</a
+                >（涵盖 2022–2024 年人口与 GDP 统计）。<a href="#fnref-2" class="footnote"
+                  >&#8617;</a
+                >
+              </p>
+            </li>
+            <li id="fn-3">
+              <p>
+                <a
+                  href="https://bostonuncovered.com"
+                  title="Northeast Megalopolis GDP percentage US"
+                  >Boston Uncovered: Northeast Megalopolis Economic Output</a
+                >。<a href="#fnref-3" class="footnote">&#8617;</a>
+              </p>
+            </li>
+            <li id="fn-4">
+              <p>
+                Port Authority of New York and New Jersey (PANYNJ) 港口吞吐量与航道疏浚报告，参见
+                <a
+                  href="https://njtpa.org/blog/port-of-ny-nj-volumes-continue-to-grow/"
+                  title="Port of New York and New Jersey TEUs 50 feet channel"
+                  >NJTPA: Port of New York and New Jersey Volumes Continue to Grow</a
+                >
+                与
+                <a
+                  href="https://www.panynj.gov/port/en/shipping/containers.html"
+                  title="Port of New York and New Jersey East Coast largest port"
+                  >PANYNJ Containers Information</a
+                >。<a href="#fnref-4" class="footnote">&#8617;</a>
+              </p>
+            </li>
+            <li id="fn-5">
+              <p>
+                <a
+                  href="https://visionlifesciences.com/insights/boston-biotech"
+                  title="Boston Biotech Kendall Square MIT Harvard"
+                  >Vision Lifesciences: Boston Biotech, Cambridge &amp; Kendall Square</a
+                >
+                与
+                <a
+                  href="https://www.hassellstudio.com/conversation/decoding-the-dna-of-innovation-lessons-from-kendall-square"
+                  title="Kendall Square Cambridge innovation ecosystem"
+                  >Hassell Studio: Decoding the DNA of Innovation: Lessons from Kendall Square</a
+                >。<a href="#fnref-5" class="footnote">&#8617;</a>
+              </p>
+            </li>
+            <li id="fn-6">
+              <p>
+                <a
+                  href="https://delawarehudson.org"
+                  title="Carbondale Scranton anthracite coal William Wurts"
+                  >Archives of the Delaware &amp; Hudson Transportation Heritage Council: A Brief
+                  History of the D&amp;H</a
+                >。<a href="#fnref-6" class="footnote">&#8617;</a>
+              </p>
+            </li>
+            <li id="fn-7">
+              <p>
+                National Park Service (NPS) 历史档案，参见
+                <a
+                  href="https://nps.gov"
+                  title="Delaware and Hudson Canal 108 miles anthracite coal"
+                  >NPS: Delaware &amp; Hudson Canal</a
+                >
+                与
+                <a
+                  href="https://wikipedia.org"
+                  title="Delaware and Hudson Canal New York City energy"
+                  >Wikipedia: Delaware and Hudson Canal</a
+                >。<a href="#fnref-7" class="footnote">&#8617;</a>
+              </p>
+            </li>
+            <li id="fn-8">
+              <p>
+                联邦办公大楼建筑与管辖权资料，参见
+                <a
+                  href="https://wikipedia.org"
+                  title="26 Federal Plaza Jacob K Javits Federal Office Building FBI"
+                  >Wikipedia: 26 Federal Plaza</a
+                >
+                与
+                <a href="https://fandom.com" title="FBI New York Field Office 26 Federal Plaza"
+                  >One Chicago &amp; The FBIs Wiki: New York Field Office</a
+                >。<a href="#fnref-8" class="footnote">&#8617;</a>
+              </p>
+            </li>
+            <li id="fn-9">
+              <p>
+                纽约市警局第 78 分局与剧集取景地理考据，参见
+                <a
+                  href="https://untappedcities.com"
+                  title="Brooklyn Nine-Nine 78th Precinct Park Slope Gowanus"
+                  >Untapped New York: The Real NYC Police Station Used as the Brooklyn Nine-Nine
+                  Precinct</a
+                >。<a href="#fnref-9" class="footnote">&#8617;</a>
+              </p>
+            </li>
+            <li id="fn-10">
+              <p>
+                东北走廊铁路里程与市场份额数据，参见
+                <a
+                  href="https://en.wikipedia.org/wiki/Acela"
+                  title="Acela Northeast Corridor Boston Washington distance market share"
+                  >Wikipedia: Acela</a
+                >。<a href="#fnref-10" class="footnote">&#8617;</a>
+              </p>
+            </li>
+            <li id="fn-11">
+              <p>
+                <a
+                  href="https://www.city-journal.org/article/the-supply-chain-empire"
+                  title="Lehigh Valley Allentown Bethlehem logistics hub 100 million people"
+                  >City Journal: The Supply-Chain Empire (Lehigh Valley)</a
+                >
+                与
+                <a
+                  href="https://www.trammellcrow.com/projects/lehigh-valley-trade-center"
+                  title="Lehigh Valley Trade Center I-78 distribution hub"
+                  >Trammell Crow: Lehigh Valley Trade Center</a
+                >。<a href="#fnref-11" class="footnote">&#8617;</a>
+              </p>
+            </li>
+            <li id="fn-12">
+              <p>
+                <a
+                  href="https://www.supplychaindive.com/news/lehigh-valley-how-to-become-logistics-hub-4-steps/510153/"
+                  title="Lehigh Valley 60 miles Port of New York New Jersey Amazon"
+                  >Supply Chain Dive: How to become the next big logistics hub</a
+                >。<a href="#fnref-12" class="footnote">&#8617;</a>
+              </p>
+            </li>
+            <li id="fn-13">
+              <p>
+                <a
+                  href="https://www.atlasbig.com/finance/sp-500-companies-headquarters-map"
+                  title="S&amp;P 500 companies headquarters by state New York Massachusetts Virginia 2026"
+                  >AtlasBig: S&amp;P 500 Companies on the Map: Headquarters by State and City</a
+                >（统计数据截至 2026 年第四季度）。<a href="#fnref-13" class="footnote">&#8617;</a>
+              </p>
+            </li>
+            <li id="fn-14">
+              <p>
+                <a
+                  href="https://www.digitalrealty.com/resources/blog/northern-virginia-ashburn-data-centers"
+                  title="Data Center Alley Ashburn Loudoun County Virginia"
+                  >Digital Realty: Data Center Alley: How Ashburn became a data center hub of the
+                  world</a
+                >。<a href="#fnref-14" class="footnote">&#8617;</a>
+              </p>
+            </li>
+            <li id="fn-15">
+              <p>
+                <a
+                  href="https://www.hstoday.us/subject-matter-areas/critical-infrastructure/northern-virginias-data-center-alley-equates-to-70-of-global-internet-traffic/"
+                  title="Northern Virginia Data Center Alley 70% global internet traffic Dominion GS-5"
+                  >HSToday: Northern Virginia’s Data Center Alley Processes 70% of Global Internet
+                  Traffic</a
+                >。<a href="#fnref-15" class="footnote">&#8617;</a>
+              </p>
+            </li>
+            <li id="fn-16">
+              <p>
+                <a
+                  href="https://virginiamercury.com/2026/07/06/how-virginia-became-the-worlds-data-center-capital-and-how-its-going/"
+                  title="Virginia data center capital Loudoun County revenue tax study 2026"
+                  >Virginia Mercury: How Virginia became the world's data center capital and how
+                  it's going</a
+                >。<a href="#fnref-16" class="footnote">&#8617;</a>
+              </p>
+            </li>
+            <li id="fn-17">
+              <p>
+                <a
+                  href="https://www.bbc.com/news/articles/c93dnnxewdvo"
+                  title="Northern Virginia data centers AI infrastructure federal permitting"
+                  >BBC News: A humming annoyance or jobs boom? Life next to 199 data centres</a
+                >。<a href="#fnref-17" class="footnote">&#8617;</a>
+              </p>
+            </li>
+            <li id="fn-18">
+              <p>
+                <a
+                  href="https://amtraknewera.com/gateway/"
+                  title="Gateway Program Newark New York Penn Station Hudson Tunnel"
+                  >Amtrak New Era: Gateway Program</a
+                >。<a href="#fnref-18" class="footnote">&#8617;</a>
+              </p>
+            </li>
+            <li id="fn-19">
+              <p>
+                <a
+                  href="https://njbiz.com/portal-north-bridge-new-jersey-full-service-2-3b-project/"
+                  title="Portal North Bridge enters full service November 2026 Gateway Program"
+                  >NJBIZ: Portal North Bridge enters full service after $2.3B project</a
+                >。<a href="#fnref-19" class="footnote">&#8617;</a>
+              </p>
+            </li>
+            <li id="fn-20">
+              <p>
+                <a
+                  href="https://commercialobserver.com/2026/04/trump-northeast-corridor-rail-investments-amtrak/"
+                  title="USDOT $4.7B Northeast Corridor Penn Station Union Station 2026"
+                  >Commercial Observer: Trump Administration to Invest $4.7B Into Northeast
+                  Corridor</a
+                >。<a href="#fnref-20" class="footnote">&#8617;</a>
+              </p>
+            </li>
+          </ol>
+        </section>
+      </article>
+    </main>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <script type="module">
+      import { createMap } from '../src/map.js';
+      const L = window.L;
+      const palette = {
+        city: '#c26d3a',
+        port: '#2563a6',
+        industry: '#3f916b',
+        infra: '#8566b8',
+        route: '#c26d3a',
+        water: '#4b91b5',
+        terrain: '#9b8c72',
+      };
+      const city = (map, name, lat, lon, kind = 'city', opts = {}) => {
+        const marker = L.circleMarker([lat, lon], {
+          radius: opts.radius || 5,
+          color: '#fffdf9',
+          weight: 2,
+          fillColor: palette[kind] || palette.city,
+          fillOpacity: 0.98,
+        }).addTo(map);
+        marker.bindTooltip(name, {
+          permanent: true,
+          direction: opts.direction || 'top',
+          offset: opts.offset || [0, -5],
+          className: 'map-label--permanent city-tooltip',
+        });
+        if (opts.hover) marker.bindTooltip(name, { sticky: true, className: 'map-hover-tooltip' });
+        return marker;
+      };
+      const line = (
+        map,
+        points,
+        name,
+        color = palette.route,
+        weight = 3,
+        dash = null,
+        permanent = false,
+      ) => {
+        const layer = L.polyline(points, {
+          color,
+          weight,
+          opacity: 0.88,
+          dashArray: dash || undefined,
+        }).addTo(map);
+        layer.bindTooltip(name, { sticky: true, className: 'map-hover-tooltip' });
+        return layer;
+      };
+      const area = (map, points, name, color = palette.industry, fill = 0.12) => {
+        const layer = L.polygon(points, {
+          color,
+          weight: 2,
+          fillColor: color,
+          fillOpacity: fill,
+        }).addTo(map);
+        layer.bindTooltip(name, { sticky: true, className: 'map-hover-tooltip' });
+        return layer;
+      };
+      const circle = (map, lat, lon, radius, name, color = palette.industry) => {
+        const layer = L.circle([lat, lon], {
+          radius,
+          color,
+          weight: 2,
+          fillColor: color,
+          fillOpacity: 0.1,
+        }).addTo(map);
+        layer.bindTooltip(name, { sticky: true, className: 'map-hover-tooltip' });
+        return layer;
+      };
+      const maps = [
+        {
+          id: 'lesson1-map-1',
+          center: [40.45, -74.2],
+          zoom: 6,
+          minZoom: 4,
+          maxZoom: 9,
+          states: true,
+          metroNames: ['Boston', 'New York', 'Philadelphia', 'Washington'],
+          draw(map) {
+            area(
+              map,
+              [
+                [42.65, -71.4],
+                [41.8, -70.7],
+                [40.5, -73.4],
+                [39.2, -74.5],
+                [38.0, -75.4],
+                [37.6, -76.8],
+                [38.5, -77.7],
+                [40.0, -76.9],
+                [41.2, -75.7],
+                [42.3, -73.4],
+              ],
+              'BosWash 连绵都市带示意',
+              '#c26d3a',
+              0.12,
+            );
+            city(map, 'Boston', 42.3601, -71.0589);
+            city(map, 'New York City', 40.7128, -74.006);
+            city(map, 'Washington D.C.', 38.9072, -77.0369);
+            city(map, 'Scranton', 41.4089, -75.6624, 'industry');
+            line(
+              map,
+              [
+                [42.36, -71.06],
+                [40.71, -74.0],
+                [38.91, -77.04],
+              ],
+              '大西洋沿岸城市带',
+              palette.route,
+              3,
+            );
+            line(
+              map,
+              [
+                [42.36, -71.06],
+                [42.37, -71.05],
+              ],
+              '查尔斯河',
+              palette.water,
+              4,
+            );
+            line(
+              map,
+              [
+                [43.3, -73.7],
+                [42.2, -73.8],
+                [41.5, -73.9],
+                [40.7, -74.0],
+              ],
+              '哈德逊河',
+              palette.water,
+              4,
+            );
+            line(
+              map,
+              [
+                [39.0, -77.1],
+                [38.9, -77.0],
+                [38.8, -76.9],
+              ],
+              '波托马克河',
+              palette.water,
+              4,
+            );
+          },
+        },
+        {
+          id: 'lesson1-map-2',
+          center: [42.1, -76.2],
+          zoom: 6,
+          minZoom: 5,
+          maxZoom: 9,
+          draw(map) {
+            city(map, 'Port of New York and New Jersey', 40.67, -74.05, 'port');
+            line(
+              map,
+              [
+                [40.65, -74.05],
+                [40.58, -73.95],
+                [40.48, -73.85],
+              ],
+              '纽约港主航道示意（50 英尺）',
+              palette.port,
+              5,
+            );
+            line(
+              map,
+              [
+                [43.3, -73.7],
+                [42.4, -73.8],
+                [41.5, -73.9],
+                [40.7, -74.0],
+              ],
+              '哈德逊河谷低地通道',
+              palette.water,
+              7,
+            );
+            line(
+              map,
+              [
+                [42.8, -78.8],
+                [42.9, -77.8],
+                [43.0, -76.1],
+                [43.1, -75.3],
+                [42.9, -74.0],
+                [42.4, -73.7],
+              ],
+              '伊利运河 Erie Canal',
+              palette.route,
+              3,
+              '7 5',
+            );
+            city(map, '伊利湖 Lake Erie', 42.0, -81.2, 'port');
+            city(map, '安大略湖 Lake Ontario', 43.7, -77.9, 'port');
+            area(
+              map,
+              [
+                [42.0, -78.5],
+                [41.2, -77.8],
+                [40.4, -76.5],
+                [41.0, -74.8],
+                [42.1, -75.2],
+              ],
+              '阿巴拉契亚山脉北段屏障示意',
+              palette.terrain,
+              0.18,
+            );
+          },
+        },
+        {
+          id: 'lesson1-map-3',
+          center: [42.36, -71.12],
+          zoom: 12,
+          minZoom: 10,
+          maxZoom: 16,
+          draw(map) {
+            area(
+              map,
+              [
+                [42.35, -71.12],
+                [42.37, -71.1],
+                [42.38, -71.08],
+                [42.36, -71.04],
+                [42.34, -71.06],
+              ],
+              '波士顿港 Port of Boston',
+              palette.port,
+              0.2,
+            );
+            line(
+              map,
+              [
+                [42.36, -71.12],
+                [42.36, -71.09],
+                [42.37, -71.07],
+                [42.37, -71.04],
+              ],
+              '查尔斯河 Charles River',
+              palette.water,
+              5,
+            );
+            circle(map, 42.365, -71.09, 550, '剑桥 Kendall Square', palette.industry);
+            city(map, 'MIT', 42.3601, -71.0942, 'industry');
+            city(map, 'Harvard', 42.377, -71.1167, 'industry');
+            city(map, 'Kendall Square', 42.3626, -71.086, 'industry');
+          },
+        },
+        {
+          id: 'lesson1-map-4',
+          center: [41.1, -75.1],
+          zoom: 7,
+          minZoom: 5,
+          maxZoom: 10,
+          draw(map) {
+            const ridge = [
+              [42.0, -77.7],
+              [41.5, -77.2],
+              [41.0, -76.8],
+              [40.5, -76.2],
+              [40.0, -75.7],
+            ];
+            line(map, ridge, '阿巴拉契亚山脉岭谷区山脊示意', palette.terrain, 5, '4 5');
+            line(
+              map,
+              [
+                [42.0, -77.5],
+                [41.5, -77.0],
+                [41.0, -76.6],
+                [40.5, -76.0],
+              ],
+              '平行山脊示意',
+              palette.terrain,
+              3,
+              '4 5',
+            );
+            area(
+              map,
+              [
+                [41.8, -76.5],
+                [41.6, -75.7],
+                [41.2, -75.4],
+                [40.9, -75.8],
+                [41.1, -76.5],
+              ],
+              'Scranton 无烟煤 Anthracite 产区示意',
+              palette.industry,
+              0.18,
+            );
+            city(map, 'Scranton', 41.4089, -75.6624, 'industry');
+            line(
+              map,
+              [
+                [41.41, -75.66],
+                [41.6, -75.0],
+                [41.7, -74.5],
+                [41.6, -74.0],
+                [41.0, -73.9],
+                [40.7, -74.0],
+              ],
+              'Delaware and Hudson Canal 历史运输路线示意（108 英里）',
+              palette.water,
+              4,
+            );
+            [
+              [41.5, -75.1],
+              [41.65, -74.65],
+              [41.65, -74.25],
+            ].forEach((p, i) => city(map, `船闸节点 ${i + 1}`, p[0], p[1], 'infra', { radius: 4 }));
+            line(
+              map,
+              [
+                [40.7, -74.0],
+                [40.4, -74.0],
+                [40.1, -74.0],
+              ],
+              '沿哈德逊河向南运往 New York City',
+              palette.route,
+              3,
+              '6 5',
+            );
+            city(map, 'New York City', 40.7128, -74.006);
+          },
+        },
+        {
+          id: 'lesson1-map-5',
+          center: [40.711, -74.006],
+          zoom: 15,
+          minZoom: 13,
+          maxZoom: 18,
+          draw(map) {
+            area(
+              map,
+              [
+                [40.706, -74.012],
+                [40.715, -74.012],
+                [40.716, -73.998],
+                [40.706, -73.998],
+              ],
+              'Civic Center 市政中心',
+              palette.infra,
+              0.12,
+            );
+            area(
+              map,
+              [
+                [40.705, -74.012],
+                [40.708, -74.012],
+                [40.708, -74.002],
+                [40.705, -74.002],
+              ],
+              'Wall Street 华尔街金融区',
+              palette.industry,
+              0.13,
+            );
+            city(map, '26 Federal Plaza · FBI 纽约外勤处', 40.7151, -74.0048, 'infra');
+            city(map, '联邦法院建筑群', 40.7135, -74.003, 'infra');
+            city(map, '1 Police Plaza', 40.7128, -73.999, 'infra');
+          },
+        },
+        {
+          id: 'lesson1-map-6',
+          center: [40.675, -73.99],
+          zoom: 13,
+          minZoom: 11,
+          maxZoom: 17,
+          draw(map) {
+            area(
+              map,
+              [
+                [40.66, -73.99],
+                [40.68, -73.99],
+                [40.69, -73.97],
+                [40.68, -73.95],
+                [40.66, -73.96],
+              ],
+              'Park Slope',
+              palette.industry,
+              0.1,
+            );
+            area(
+              map,
+              [
+                [40.68, -73.98],
+                [40.69, -73.98],
+                [40.7, -73.96],
+                [40.69, -73.94],
+              ],
+              'Prospect Heights',
+              palette.industry,
+              0.1,
+            );
+            line(
+              map,
+              [
+                [40.67, -73.99],
+                [40.68, -73.99],
+                [40.69, -73.99],
+                [40.7, -73.99],
+              ],
+              'Gowanus Canal',
+              palette.water,
+              4,
+            );
+            line(
+              map,
+              [
+                [40.7, -73.99],
+                [40.72, -73.98],
+                [40.74, -73.97],
+                [40.76, -73.96],
+              ],
+              'East River',
+              palette.water,
+              4,
+            );
+            line(
+              map,
+              [
+                [40.7, -73.99],
+                [40.7, -73.98],
+              ],
+              '跨河桥梁示意',
+              palette.terrain,
+              3,
+            );
+            city(map, '65 6th Avenue · NYPD 78 分局 / 剧集第 99 分局', 40.6784, -73.9857, 'infra');
+          },
+        },
+        {
+          id: 'lesson1-map-7',
+          center: [40.4, -75.0],
+          zoom: 6,
+          minZoom: 4,
+          maxZoom: 9,
+          draw(map) {
+            line(
+              map,
+              [
+                [42.36, -71.06],
+                [41.5, -71.4],
+                [40.71, -74.0],
+                [39.95, -75.16],
+                [39.3, -76.6],
+                [38.91, -77.04],
+              ],
+              'Amtrak 东北走廊 Northeast Corridor',
+              palette.infra,
+              4,
+            );
+            line(
+              map,
+              [
+                [42.36, -71.06],
+                [41.4, -71.2],
+                [40.7, -74.0],
+                [39.95, -75.16],
+                [39.3, -76.6],
+                [38.91, -77.04],
+              ],
+              'I-95 州际公路',
+              palette.route,
+              3,
+              '8 5',
+            );
+            city(map, 'Boston', 42.3601, -71.0589);
+            city(map, 'New York City', 40.7128, -74.006);
+            city(map, 'Washington D.C.', 38.9072, -77.0369);
+            city(map, 'Scranton', 41.4089, -75.6624, 'industry');
+            line(
+              map,
+              [
+                [42.36, -71.06],
+                [40.71, -74.0],
+              ],
+              'Boston–NYC：231 英里',
+              palette.terrain,
+              2,
+              '3 5',
+            );
+            line(
+              map,
+              [
+                [40.71, -74.0],
+                [38.91, -77.04],
+              ],
+              'NYC–Washington D.C.：226 英里；Acela 约 2 小时 45 分',
+              palette.terrain,
+              2,
+              '3 5',
+            );
+            line(
+              map,
+              [
+                [40.71, -74.0],
+                [41.0, -75.0],
+                [41.4089, -75.6624],
+              ],
+              'NYC–Scranton：120 英里；车程约 2–2.5 小时',
+              palette.industry,
+              3,
+              '6 5',
+            );
+            line(
+              map,
+              [
+                [41.5, -75.5],
+                [41.0, -75.7],
+                [40.5, -75.9],
+              ],
+              '波科诺山脉 Pocono Mountains',
+              palette.terrain,
+              4,
+              '3 6',
+            );
+          },
+        },
+        {
+          id: 'lesson1-map-8',
+          center: [40.65, -75.0],
+          zoom: 7,
+          minZoom: 5,
+          maxZoom: 10,
+          draw(map) {
+            area(
+              map,
+              [
+                [40.9, -75.7],
+                [40.75, -75.2],
+                [40.5, -75.1],
+                [40.4, -75.6],
+                [40.6, -75.9],
+              ],
+              'Lehigh Valley 利哈伊谷',
+              palette.industry,
+              0.16,
+            );
+            city(map, 'Allentown', 40.6023, -75.4714, 'industry');
+            city(map, 'Bethlehem', 40.6259, -75.3705, 'industry');
+            city(map, 'Easton', 40.6884, -75.2207, 'industry');
+            city(map, 'Scranton', 41.4089, -75.6624);
+            line(
+              map,
+              [
+                [41.4089, -75.6624],
+                [40.6023, -75.4714],
+              ],
+              'Scranton–Lehigh Valley：约 60 英里',
+              palette.terrain,
+              2,
+              '4 5',
+            );
+            line(
+              map,
+              [
+                [40.6023, -75.4714],
+                [40.58, -75.0],
+                [40.62, -74.5],
+                [40.67, -74.05],
+              ],
+              'I-78 物流方向至纽约港：约 60 英里',
+              palette.route,
+              4,
+            );
+            city(map, 'New York Harbor', 40.67, -74.05, 'port');
+            area(
+              map,
+              [
+                [40.75, -74.2],
+                [40.65, -74.3],
+                [40.48, -74.45],
+                [40.45, -74.2],
+                [40.6, -74.1],
+              ],
+              'New Brunswick–Rahway 医药企业节点带示意',
+              palette.industry,
+              0.08,
+            );
+            city(map, 'Newark', 40.7357, -74.1724);
+            city(map, 'Rahway', 40.6082, -74.2776, 'industry');
+            city(map, 'New Brunswick', 40.4862, -74.4518, 'industry');
+            city(map, 'Philadelphia', 39.9526, -75.1652);
+          },
+        },
+        {
+          id: 'lesson1-map-9',
+          center: [40.1, -75.1],
+          zoom: 5,
+          minZoom: 4,
+          maxZoom: 8,
+          draw(map) {
+            city(map, 'Boston', 42.3601, -71.0589);
+            city(map, 'Thermo Fisher Scientific', 42.34, -71.09, 'industry');
+            city(map, 'GE Vernova', 42.34, -71.12, 'industry');
+            city(map, 'Analog Devices', 42.34, -71.14, 'industry');
+            city(map, 'Manhattan · JPMorgan Chase / Morgan Stanley', 40.755, -73.98, 'industry');
+            city(map, 'Purchase · Mastercard', 41.04, -73.71, 'industry');
+            city(map, 'New Brunswick · Johnson & Johnson', 40.4862, -74.4518, 'industry');
+            city(map, 'Arlington · RTX / Boeing / General Dynamics', 38.88, -77.1, 'industry');
+            city(map, '五角大楼 Pentagon', 38.8719, -77.0563, 'infra');
+          },
+        },
+        {
+          id: 'lesson1-map-10',
+          center: [38.98, -77.25],
+          zoom: 10,
+          minZoom: 8,
+          maxZoom: 14,
+          draw(map) {
+            line(
+              map,
+              [
+                [38.9, -77.04],
+                [39.0, -77.2],
+                [39.04, -77.48],
+              ],
+              'Potomac River',
+              palette.water,
+              5,
+            );
+            area(
+              map,
+              [
+                [39.02, -77.55],
+                [39.05, -77.35],
+                [39.0, -77.2],
+                [38.94, -77.25],
+                [38.92, -77.48],
+              ],
+              'Loudoun County 数据中心走廊',
+              palette.infra,
+              0.12,
+            );
+            city(map, 'Washington D.C.', 38.9072, -77.0369);
+            city(map, 'Ashburn', 39.0438, -77.4874, 'infra');
+            city(map, 'Google 数据中心集群', 39.02, -77.46, 'industry');
+            city(map, 'Amazon AWS 数据中心集群', 39.05, -77.49, 'industry');
+            city(map, 'Microsoft 数据中心集群', 39.0, -77.44, 'industry');
+          },
+        },
+        {
+          id: 'lesson1-map-11',
+          center: [40.73, -74.08],
+          zoom: 11,
+          minZoom: 9,
+          maxZoom: 15,
+          draw(map) {
+            line(
+              map,
+              [
+                [40.7357, -74.1724],
+                [40.75, -74.1],
+                [40.75, -74.0],
+                [40.75, -73.99],
+              ],
+              'Northeast Corridor 铁路咽喉段（约 10 英里）',
+              palette.infra,
+              4,
+            );
+            line(
+              map,
+              [
+                [40.7357, -74.1724],
+                [40.75, -74.0],
+                [40.75, -73.99],
+              ],
+              '新哈德逊河隧道（河底路线示意；预计 2035 年完工）',
+              palette.route,
+              3,
+              '6 5',
+            );
+            line(
+              map,
+              [
+                [40.76, -74.08],
+                [40.77, -74.06],
+                [40.78, -74.04],
+              ],
+              'Hackensack River',
+              palette.water,
+              4,
+            );
+            city(map, 'Newark Penn Station', 40.7347, -74.1642, 'infra');
+            city(map, 'Manhattan Penn Station', 40.7506, -73.9935, 'infra');
+            city(map, 'Portal North Bridge（2026年11月通车）', 40.779, -74.055, 'infra');
+          },
+        },
+      ];
+      for (const config of maps) {
+        const root = document.getElementById(`${config.id}-figure`);
+        const instance = createMap({
+          elementId: config.id,
+          center: config.center,
+          zoom: config.zoom,
+          minZoom: config.minZoom,
+          maxZoom: config.maxZoom,
+          metroNames: config.metroNames || [],
+          channelName: `${config.id}-sync`,
+          popupName: `${config.id}-window`,
+          mapWindowParam: `${config.id}-window`,
+          controlRootId: root.id,
+          initialBoundaryVisibility: config.states ? { states: true } : {},
+        });
+        config.draw(instance.map);
+        root
+          .querySelector('[data-open-map]')
+          ?.addEventListener('click', () => instance.openMapWindow());
+      }
+    </script>
+  </body>
+</html>
