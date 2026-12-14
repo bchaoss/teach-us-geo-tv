@@ -1093,6 +1093,7 @@
         </section>
       </article>
     </main>
+    <script src="../config.local.js"></script>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
     <script type="module">
       import { createMap } from '../src/map.js';
@@ -1785,6 +1786,7 @@
         const root = document.getElementById(`${config.id}-figure`);
         const instance = createMap({
           elementId: config.id,
+          cartoKey: window.CARTO_KEY || '',
           center: config.center,
           zoom: config.zoom,
           minZoom: config.minZoom,
