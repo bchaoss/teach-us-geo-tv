@@ -46,12 +46,17 @@ export function createMap({
   channelName = "shared-learning-map",
   popupName = "sharedLearningMapWindow",
   mapWindowParam = "mapWindow",
+  controlRootId = "",
+  initialBoundaryVisibility = {},
   getLessonState = () => ({}),
   applyLessonState = () => {},
 }) {
   const isMapWindow = new URLSearchParams(window.location.search).get(mapWindowParam) === "1";
   const windowRole = isMapWindow ? "popup" : "main";
-  const boundaryVisibility = Object.fromEntries(BOUNDARY_TYPES.map((type) => [type, false]));
+  const controlRoot = controlRootId ? document.getElementById(controlRootId) || document : document;
+  const boundaryVisibility = Object.fromEntries(
+    BOUNDARY_TYPES.map((type) => [type, Boolean(initialBoundaryVisibility[type])]),
+  );
   const boundaryLayers = {};
   const boundaryRequests = {};
   let applyingRemoteState = false;
@@ -74,7 +79,7 @@ export function createMap({
   const channel = new BroadcastChannel(channelName);
 
   function updateBoundaryButtons() {
-    document.querySelectorAll("[data-boundary]").forEach((button) => {
+    controlRoot.querySelectorAll("[data-boundary]").forEach((button) => {
       const active = Boolean(boundaryVisibility[button.dataset.boundary]);
       button.classList.toggle("active", active);
       button.setAttribute("aria-pressed", String(active));
@@ -233,7 +238,7 @@ export function createMap({
 
   map.on("moveend", broadcastState);
 
-  document.querySelectorAll("[data-boundary]").forEach((button) => {
+  controlRoot.querySelectorAll("[data-boundary]").forEach((button) => {
     button.addEventListener("click", () => {
       const type = button.dataset.boundary;
       if (!BOUNDARY_TYPES.includes(type)) {return;}
@@ -243,6 +248,8 @@ export function createMap({
       broadcastState();
     });
   });
+
+  renderBoundaryLayers();
 
   if (isMapWindow) {channel.postMessage({ type: "request-map-state", source: "popup" });}
 
