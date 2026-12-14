@@ -1250,7 +1250,7 @@
         hitLayer.bindTooltip(name, { sticky: true, className: 'map-hover-tooltip' });
         return layer;
       };
-      const area = (map, points, name, color = palette.industry, fill = 0.12) => {
+      const area = (map, points, name, _color = palette.area, fill = 0.12) => {
         const layer = L.polygon(points, {
           color: palette.area,
           weight: 2,
@@ -1269,7 +1269,7 @@
         hitLayer.bindTooltip(name, { sticky: true, className: 'map-hover-tooltip' });
         return layer;
       };
-      const circle = (map, lat, lon, radius, name, color = palette.industry) => {
+      const circle = (map, lat, lon, radius, name, _color = palette.area) => {
         const layer = L.circle([lat, lon], {
           radius,
           color: palette.area,
@@ -1514,7 +1514,7 @@
           minZoom: 10,
           maxZoom: 16,
           draw(map) {
-            circle(map, 42.34, -71.02, 2600, '波士顿港 Port of Boston 水域范围示意', palette.port);
+            city(map, 'Boston Harbor · 波士顿港', 42.34, -71.02, 'port');
             circle(map, 42.365, -71.09, 550, '剑桥 Kendall Square', palette.industry);
             city(map, 'MIT', 42.3601, -71.0942, 'industry');
             city(map, 'Harvard', 42.377, -71.1167, 'industry');
@@ -1842,9 +1842,9 @@
           maxZoom: 8,
           draw(map) {
             city(map, 'Boston', 42.3601, -71.0589);
-            city(map, 'Thermo Fisher Scientific · Waltham', 42.3763, -71.2362, 'industry');
-            city(map, 'GE Vernova · Cambridge', 42.36737, -71.08001, 'industry');
-            city(map, 'Analog Devices · Wilmington', 42.553, -71.173, 'industry');
+            city(map, 'Thermo Fisher · Waltham', 42.3763, -71.2362, 'industry', { direction: 'left', offset: [-8, 0] });
+            city(map, 'GE Vernova · Cambridge', 42.36737, -71.08001, 'industry', { direction: 'top', offset: [0, -8] });
+            city(map, 'Analog Devices · Wilmington', 42.553, -71.173, 'industry', { direction: 'right', offset: [8, 0] });
             city(map, 'Manhattan · JPMorgan Chase / Morgan Stanley', 40.755, -73.98, 'industry');
             city(map, 'Purchase · Mastercard', 41.04, -73.71, 'industry');
             city(map, 'New Brunswick · Johnson & Johnson', 40.4862, -74.4518, 'industry');
