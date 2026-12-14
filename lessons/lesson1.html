@@ -1159,7 +1159,18 @@
           offset: opts.offset || [0, -5],
           className: 'map-label--permanent city-tooltip',
         });
-        if (opts.hover) marker.bindTooltip(name, { sticky: true, className: 'map-hover-tooltip' });
+        if (opts.hover) {
+          const hitMarker = L.circleMarker([lat, lon], {
+            radius: Math.max(opts.radius || 5, 14),
+            stroke: true,
+            weight: 12,
+            opacity: 0.01,
+            fillColor: '#fff',
+            fillOpacity: 0.01,
+          });
+          addLessonLayer(map, hitMarker, 'places');
+          hitMarker.bindTooltip(name, { sticky: true, className: 'map-hover-tooltip' });
+        }
         return marker;
       };
       const line = (
@@ -1186,7 +1197,15 @@
           color: style.color, weight: style.weight, opacity: 0.9, dashArray: style.dashArray || undefined,
         });
         addLessonLayer(map, layer, type);
-        layer.bindTooltip(name, { sticky: true, className: 'map-hover-tooltip' });
+        const hitLayer = L.polyline(points, {
+          color: '#000',
+          weight: 18,
+          opacity: 0.01,
+          lineCap: 'round',
+          lineJoin: 'round',
+        });
+        addLessonLayer(map, hitLayer, type);
+        hitLayer.bindTooltip(name, { sticky: true, className: 'map-hover-tooltip' });
         return layer;
       };
       const area = (map, points, name, color = palette.industry, fill = 0.12) => {
@@ -1197,7 +1216,15 @@
           fillOpacity: fill,
         });
         addLessonLayer(map, layer, 'areas');
-        layer.bindTooltip(name, { sticky: true, className: 'map-hover-tooltip' });
+        const hitLayer = L.polygon(points, {
+          color: '#000',
+          weight: 16,
+          opacity: 0.01,
+          fillColor: '#000',
+          fillOpacity: 0.01,
+        });
+        addLessonLayer(map, hitLayer, 'areas');
+        hitLayer.bindTooltip(name, { sticky: true, className: 'map-hover-tooltip' });
         return layer;
       };
       const circle = (map, lat, lon, radius, name, color = palette.industry) => {
@@ -1209,7 +1236,16 @@
           fillOpacity: 0.1,
         });
         addLessonLayer(map, layer, 'areas');
-        layer.bindTooltip(name, { sticky: true, className: 'map-hover-tooltip' });
+        const hitLayer = L.circle([lat, lon], {
+          radius: radius + 250,
+          color: '#000',
+          weight: 16,
+          opacity: 0.01,
+          fillColor: '#000',
+          fillOpacity: 0.01,
+        });
+        addLessonLayer(map, hitLayer, 'areas');
+        hitLayer.bindTooltip(name, { sticky: true, className: 'map-hover-tooltip' });
         return layer;
       };
       const HYDROGRAPHY_URL =
@@ -1270,11 +1306,20 @@
               }
               if (currentRequest !== requestId || !Array.isArray(data.features)) return;
 
-              const nextLayer = L.geoJSON(data, {
+              const visibleLayer = L.geoJSON(data, {
                 style: () => ({
                   color: palette.water,
                   weight: 2.8,
                   opacity: 0.82,
+                }),
+              });
+              const hitLayer = L.geoJSON(data, {
+                style: () => ({
+                  color: '#000',
+                  weight: 18,
+                  opacity: 0.01,
+                  lineCap: 'round',
+                  lineJoin: 'round',
                 }),
                 onEachFeature: (feature, layer) => {
                   const name = feature.properties?.gnisidlabel;
@@ -1286,6 +1331,7 @@
                   }
                 },
               });
+              const nextLayer = L.layerGroup([visibleLayer, hitLayer]);
 
               if (hydroLayer) lessonLayers.get(map)?.water.removeLayer(hydroLayer);
               hydroLayer = nextLayer;
