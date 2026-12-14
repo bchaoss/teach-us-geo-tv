@@ -164,12 +164,25 @@
       }
       .map-legend-item[aria-pressed="false"] { opacity: .38; text-decoration: line-through; }
       .legend-swatch { display: inline-block; width: 21px; height: 0; border-top: 3px solid; }
-      .legend-swatch--water { border-color: #4b91b5; }
-      .legend-swatch--road { border-color: #c26d3a; border-top-style: dashed; }
-      .legend-swatch--rail { border-color: #8566b8; border-top-width: 4px; }
+      .legend-swatch--water { border-color: #2c8f8b; }
+      .legend-swatch--road { border-color: #c66b35; border-top-style: dashed; }
+      .legend-swatch--rail { border-color: #8062a8; border-top-width: 4px; }
+      .legend-swatch--routes { border-color: #5c6f82; border-top-style: dashed; }
       .legend-swatch--terrain { border-color: #9b8c72; border-top-style: dotted; }
-      .legend-swatch--places { width: 8px; height: 8px; border: 0; border-radius: 50%; background: #c26d3a; }
-      .legend-swatch--areas { width: 12px; height: 9px; border: 1px solid #3f916b; background: rgb(63 145 107 / 18%); }
+      .legend-swatch--places,
+      .legend-swatch--ports,
+      .legend-swatch--industry,
+      .legend-swatch--infrastructure {
+        width: 8px; height: 8px; border: 0; border-radius: 50%;
+      }
+      .legend-swatch--places { background: #c26d3a; }
+      .legend-swatch--ports { background: #2563a6; }
+      .legend-swatch--industry { background: #3f916b; }
+      .legend-swatch--infrastructure { background: #a64f67; }
+      .legend-swatch--areas {
+        width: 12px; height: 9px; border: 1px solid #c39a3c;
+        background: rgb(195 154 60 / 18%);
+      }
       .lesson-map {
         height: 370px;
         border: 1px solid var(--border);
@@ -442,10 +455,11 @@
           </li>
           <li>
             <strong>地形壁垒与工程突破</strong
-            >：山脉与河谷呈东北-西南走向平行排列，早期严重阻碍了煤炭向东海岸运输。1828 年建成的
-            特拉华与哈德逊运河(Delaware and Hudson Canal) 全长 108 英里，通过 108
-            座船闸翻越分水岭，将 Scranton 周边矿区的煤炭运往 哈德逊河，最终顺流而下供应 New York
-            City 的工业与取暖需求<sup class="footnote-ref" id="fnref-7"><a href="#fn-7">7</a></sup
+            >：煤炭先通过重力铁路从 Carbondale 等矿区运至 Honesdale，再装入特拉华与哈德逊运河
+            (Delaware and Hudson Canal) 的船只。运河从 Honesdale 出发，沿 Lackawaxen River
+            接入 Delaware River，经 Port Jervis 后转向 Neversink 与 Rondout Creek，最终抵达
+            Hudson River 的 Rondout（今 Kingston 附近）；全长约 108 英里，共设 108 座船闸。
+            煤炭在 Rondout 转装蒸汽船，再运往沿河市场<sup class="footnote-ref" id="fnref-7"><a href="#fn-7">7</a></sup
             >。
           </li>
           <li>
@@ -1118,14 +1132,31 @@
         city: '#c26d3a',
         port: '#2563a6',
         industry: '#3f916b',
-        infra: '#8566b8',
-        route: '#c26d3a',
-        water: '#4b91b5',
+        infra: '#a64f67',
+        route: '#5c6f82',
+        road: '#c66b35',
+        rail: '#8062a8',
+        water: '#2c8f8b',
         terrain: '#9b8c72',
+        area: '#c39a3c',
       };
       const lessonLayers = new WeakMap();
-      const layerTypes = ['water', 'road', 'rail', 'terrain', 'places', 'areas'];
-      const layerLabels = { water: '河流与运河', road: '公路与运输路线', rail: '铁路', terrain: '地形与地理示意', places: '城市、港口与地点', areas: '区域与产业范围' };
+      const layerTypes = [
+        'water', 'road', 'rail', 'routes', 'terrain',
+        'places', 'ports', 'industry', 'infrastructure', 'areas',
+      ];
+      const layerLabels = {
+        water: '河流与运河',
+        road: '公路',
+        rail: '铁路',
+        routes: '示意路线与距离',
+        terrain: '地形与地理通道',
+        places: '城市与地点',
+        ports: '港口',
+        industry: '企业与产业机构',
+        infrastructure: '公共设施与交通节点',
+        areas: '区域范围（示意）',
+      };
       const initLessonLayers = (map) => {
         const groups = Object.fromEntries(layerTypes.map((type) => [type, L.featureGroup().addTo(map)]));
         lessonLayers.set(map, groups);
@@ -1145,6 +1176,12 @@
         return Object.fromEntries(layerTypes.map((type) => [type, !groups || map.hasLayer(groups[type])]));
       };
       const city = (map, name, lat, lon, kind = 'city', opts = {}) => {
+        const pointType = {
+          city: 'places',
+          port: 'ports',
+          industry: 'industry',
+          infra: 'infrastructure',
+        }[kind] || 'places';
         const marker = L.circleMarker([lat, lon], {
           radius: opts.radius || 5,
           color: '#fffdf9',
@@ -1152,7 +1189,7 @@
           fillColor: palette[kind] || palette.city,
           fillOpacity: 0.98,
         });
-        addLessonLayer(map, marker, 'places');
+        addLessonLayer(map, marker, pointType);
         marker.bindTooltip(name, {
           permanent: true,
           direction: opts.direction || 'top',
@@ -1168,7 +1205,7 @@
             fillColor: '#fff',
             fillOpacity: 0,
           });
-          addLessonLayer(map, hitMarker, 'places');
+          addLessonLayer(map, hitMarker, pointType);
           hitMarker.bindTooltip(name, { sticky: true, className: 'map-hover-tooltip' });
         }
         return marker;
@@ -1182,15 +1219,20 @@
         dash = null,
         permanent = false,
       ) => {
-        const isTerrain = /山脉|山脊|地形|距离|车程|里程/.test(name) || color === palette.terrain;
-        const isRail = /铁路|Amtrak|Northeast Corridor/i.test(name) || color === palette.infra;
-        const isWater = /Canal|运河|河流|Hudson River|Charles River|Potomac River/i.test(name);
-        const type = isTerrain ? 'terrain' : isRail ? 'rail' : isWater ? 'water' : 'road';
+        const typeByColor = {
+          [palette.water]: 'water',
+          [palette.road]: 'road',
+          [palette.rail]: 'rail',
+          [palette.route]: 'routes',
+          [palette.terrain]: 'terrain',
+        };
+        const type = typeByColor[color] || 'routes';
         const styles = {
           water: { color: palette.water, weight: 3, dashArray: null },
-          road: { color: '#c26d3a', weight: 3, dashArray: '8 5' },
-          rail: { color: '#8566b8', weight: 4, dashArray: null },
-          terrain: { color: '#9b8c72', weight: 2.5, dashArray: '2 6' },
+          road: { color: palette.road, weight: 3, dashArray: '8 5' },
+          rail: { color: palette.rail, weight: 4, dashArray: null },
+          routes: { color: palette.route, weight: 2.8, dashArray: '8 5' },
+          terrain: { color: palette.terrain, weight: 2.5, dashArray: '2 6' },
         };
         const style = styles[type];
         const layer = L.polyline(points, {
@@ -1210,9 +1252,9 @@
       };
       const area = (map, points, name, color = palette.industry, fill = 0.12) => {
         const layer = L.polygon(points, {
-          color,
+          color: palette.area,
           weight: 2,
-          fillColor: color,
+          fillColor: palette.area,
           fillOpacity: fill,
         });
         addLessonLayer(map, layer, 'areas');
@@ -1230,9 +1272,9 @@
       const circle = (map, lat, lon, radius, name, color = palette.industry) => {
         const layer = L.circle([lat, lon], {
           radius,
-          color,
+          color: palette.area,
           weight: 2,
-          fillColor: color,
+          fillColor: palette.area,
           fillOpacity: 0.1,
         });
         addLessonLayer(map, layer, 'areas');
@@ -1264,7 +1306,11 @@
             if (zoom < 6) {
               if (controller) controller.abort();
               requestId += 1;
-              if (hydroLayer && map.hasLayer(hydroLayer)) map.removeLayer(hydroLayer);
+              if (hydroLayer) {
+                lessonLayers.get(map)?.water.removeLayer(hydroLayer);
+                hydroLayer = null;
+                map.fire('lessonlayerschange');
+              }
               return;
             }
 
@@ -1383,7 +1429,7 @@
             city(map, 'Boston', 42.3601, -71.0589);
             city(map, 'New York City', 40.7128, -74.006);
             city(map, 'Washington D.C.', 38.9072, -77.0369);
-            city(map, 'Scranton', 41.4089, -75.6624, 'industry');
+            city(map, 'Scranton', 41.4089, -75.6624);
             line(
               map,
               [
@@ -1412,7 +1458,7 @@
                 [40.48, -73.85],
               ],
               '纽约港主航道示意（50 英尺）',
-              palette.port,
+              palette.water,
               5,
             );
             line(
@@ -1430,20 +1476,22 @@
             line(
               map,
               [
-                [42.8, -78.8],
-                [42.9, -77.8],
-                [43.0, -76.1],
-                [43.1, -75.3],
-                [42.9, -74.0],
-                [42.4, -73.7],
+                [42.886, -78.878],
+                [43.156, -77.608],
+                [43.048, -76.147],
+                [43.212, -75.455],
+                [43.10, -75.23],
+                [43.043, -74.86],
+                [42.814, -73.94],
+                [42.652, -73.756],
               ],
               '伊利运河 Erie Canal',
-              palette.route,
+              palette.water,
               3,
               '7 5',
             );
-            city(map, '伊利湖 Lake Erie', 42.0, -81.2, 'port');
-            city(map, '安大略湖 Lake Ontario', 43.7, -77.9, 'port');
+            city(map, '伊利湖 Lake Erie', 42.0, -81.2);
+            city(map, '安大略湖 Lake Ontario', 43.7, -77.9);
             area(
               map,
               [
@@ -1466,19 +1514,8 @@
           minZoom: 10,
           maxZoom: 16,
           draw(map) {
-            area(
-              map,
-              [
-                [42.35, -71.12],
-                [42.37, -71.1],
-                [42.38, -71.08],
-                [42.36, -71.04],
-                [42.34, -71.06],
-              ],
-              '波士顿港 Port of Boston',
-              palette.port,
-              0.2,
-            );            circle(map, 42.365, -71.09, 550, '剑桥 Kendall Square', palette.industry);
+            circle(map, 42.34, -71.02, 2600, '波士顿港 Port of Boston 水域范围示意', palette.port);
+            circle(map, 42.365, -71.09, 550, '剑桥 Kendall Square', palette.industry);
             city(map, 'MIT', 42.3601, -71.0942, 'industry');
             city(map, 'Harvard', 42.377, -71.1167, 'industry');
             city(map, 'Kendall Square', 42.3626, -71.086, 'industry');
@@ -1492,11 +1529,11 @@
           maxZoom: 10,
           draw(map) {
             const ridge = [
-              [42.0, -77.7],
-              [41.5, -77.2],
-              [41.0, -76.8],
-              [40.5, -76.2],
-              [40.0, -75.7],
+              [41.95, -77.75],
+              [41.55, -77.25],
+              [41.1, -76.75],
+              [40.65, -76.25],
+              [40.2, -75.8],
             ];
             line(map, ridge, '阿巴拉契亚山脉岭谷区山脊示意', palette.terrain, 5, '4 5');
             line(
@@ -1525,35 +1562,47 @@
               palette.industry,
               0.18,
             );
-            city(map, 'Scranton', 41.4089, -75.6624, 'industry');
+            city(map, 'Scranton', 41.4089, -75.6624);
+            city(map, 'Carbondale', 41.573, -75.501);
+            city(map, 'Honesdale', 41.575, -75.258);
+            city(map, 'Lackawaxen', 41.48, -74.99);
+            city(map, 'Port Jervis', 41.375, -74.69);
+            city(map, 'Rondout · Kingston', 41.93, -73.99, 'port');
             line(
               map,
               [
-                [41.41, -75.66],
-                [41.6, -75.0],
-                [41.7, -74.5],
-                [41.6, -74.0],
-                [41.0, -73.9],
-                [40.7, -74.0],
+                [41.573, -75.501],
+                [41.575, -75.258],
               ],
-              'Delaware and Hudson Canal 历史运输路线示意（108 英里）',
-              palette.route,
-              4,
+              'Carbondale–Honesdale 重力铁路（矿区至运河装船点）',
+              palette.rail,
+              3,
             );
-            [
-              [41.5, -75.1],
-              [41.65, -74.65],
-              [41.65, -74.25],
-            ].forEach((p, i) => city(map, `船闸节点 ${i + 1}`, p[0], p[1], 'infra', { radius: 4 }));
             line(
               map,
               [
-                [40.7, -74.0],
-                [40.4, -74.0],
-                [40.1, -74.0],
+                [41.575, -75.258],
+                [41.48, -74.99],
+                [41.46, -74.9],
+                [41.375, -74.69],
+                [41.52, -74.67],
+                [41.72, -74.4],
+                [41.93, -73.99],
               ],
-              '沿哈德逊河向南运往 New York City',
-              palette.route,
+              'Delaware and Hudson Canal 特拉华与哈德逊运河（Honesdale–Rondout，108 英里示意）',
+              palette.water,
+              3,
+            );
+            line(
+              map,
+              [
+                [41.93, -73.99],
+                [41.5, -73.96],
+                [41.0, -73.94],
+                [40.7, -74.0],
+              ],
+              'Rondout 至纽约港的哈德逊河蒸汽船运输示意',
+              palette.water,
               3,
               '6 5',
             );
@@ -1627,17 +1676,7 @@
               'Prospect Heights',
               palette.industry,
               0.1,
-            );            line(
-              map,
-              [
-                [40.7, -73.99],
-                [40.7, -73.98],
-              ],
-              '跨河桥梁示意',
-              palette.terrain,
-              3,
-            );
-            city(map, '65 6th Avenue · NYPD 78 分局 / 剧集第 99 分局', 40.6784, -73.9857, 'infra');
+            );            city(map, '65 6th Avenue · NYPD 78 分局 / 剧集第 99 分局', 40.6809, -73.9742, 'infra');
           },
         },
         {
@@ -1658,7 +1697,7 @@
                 [38.91, -77.04],
               ],
               'Amtrak 东北走廊 Northeast Corridor',
-              palette.infra,
+              palette.rail,
               4,
             );
             line(
@@ -1672,14 +1711,14 @@
                 [38.91, -77.04],
               ],
               'I-95 州际公路',
-              palette.route,
+              palette.road,
               3,
               '8 5',
             );
             city(map, 'Boston', 42.3601, -71.0589);
             city(map, 'New York City', 40.7128, -74.006);
             city(map, 'Washington D.C.', 38.9072, -77.0369);
-            city(map, 'Scranton', 41.4089, -75.6624, 'industry');
+            city(map, 'Scranton', 41.4089, -75.6624);
             line(
               map,
               [
@@ -1687,7 +1726,7 @@
                 [40.71, -74.0],
               ],
               'Boston–NYC：231 英里',
-              palette.terrain,
+              palette.route,
               2,
               '3 5',
             );
@@ -1698,7 +1737,7 @@
                 [38.91, -77.04],
               ],
               'NYC–Washington D.C.：226 英里；Acela 约 2 小时 45 分',
-              palette.terrain,
+              palette.route,
               2,
               '3 5',
             );
@@ -1710,7 +1749,7 @@
                 [41.4089, -75.6624],
               ],
               'NYC–Scranton：120 英里；车程约 2–2.5 小时',
-              palette.industry,
+              palette.road,
               3,
               '6 5',
             );
@@ -1748,9 +1787,9 @@
               palette.industry,
               0.16,
             );
-            city(map, 'Allentown', 40.6023, -75.4714, 'industry');
-            city(map, 'Bethlehem', 40.6259, -75.3705, 'industry');
-            city(map, 'Easton', 40.6884, -75.2207, 'industry');
+            city(map, 'Allentown', 40.6023, -75.4714);
+            city(map, 'Bethlehem', 40.6259, -75.3705);
+            city(map, 'Easton', 40.6884, -75.2207);
             city(map, 'Scranton', 41.4089, -75.6624);
             line(
               map,
@@ -1759,7 +1798,7 @@
                 [40.6023, -75.4714],
               ],
               'Scranton–Lehigh Valley：约 60 英里',
-              palette.terrain,
+              palette.route,
               2,
               '4 5',
             );
@@ -1772,7 +1811,7 @@
                 [40.67, -74.05],
               ],
               'I-78 物流方向至纽约港：约 60 英里',
-              palette.route,
+              palette.road,
               4,
             );
             city(map, 'New York Harbor', 40.67, -74.05, 'port');
@@ -1790,8 +1829,8 @@
               0.08,
             );
             city(map, 'Newark', 40.7357, -74.1724);
-            city(map, 'Rahway', 40.6082, -74.2776, 'industry');
-            city(map, 'New Brunswick', 40.4862, -74.4518, 'industry');
+            city(map, 'Rahway', 40.6082, -74.2776);
+            city(map, 'New Brunswick', 40.4862, -74.4518);
             city(map, 'Philadelphia', 39.9526, -75.1652);
           },
         },
@@ -1803,9 +1842,9 @@
           maxZoom: 8,
           draw(map) {
             city(map, 'Boston', 42.3601, -71.0589);
-            city(map, 'Thermo Fisher Scientific', 42.34, -71.09, 'industry');
-            city(map, 'GE Vernova', 42.34, -71.12, 'industry');
-            city(map, 'Analog Devices', 42.34, -71.14, 'industry');
+            city(map, 'Thermo Fisher Scientific · Waltham', 42.3763, -71.2362, 'industry');
+            city(map, 'GE Vernova · Cambridge', 42.36737, -71.08001, 'industry');
+            city(map, 'Analog Devices · Wilmington', 42.553, -71.173, 'industry');
             city(map, 'Manhattan · JPMorgan Chase / Morgan Stanley', 40.755, -73.98, 'industry');
             city(map, 'Purchase · Mastercard', 41.04, -73.71, 'industry');
             city(map, 'New Brunswick · Johnson & Johnson', 40.4862, -74.4518, 'industry');
@@ -1833,7 +1872,7 @@
               0.12,
             );
             city(map, 'Washington D.C.', 38.9072, -77.0369);
-            city(map, 'Ashburn', 39.0438, -77.4874, 'infra');
+            city(map, 'Ashburn', 39.0438, -77.4874);
             city(map, 'Google 数据中心集群', 39.02, -77.46, 'industry');
             city(map, 'Amazon AWS 数据中心集群', 39.05, -77.49, 'industry');
             city(map, 'Microsoft 数据中心集群', 39.0, -77.44, 'industry');
@@ -1855,7 +1894,7 @@
                 [40.75, -73.99],
               ],
               'Northeast Corridor 铁路咽喉段（约 10 英里）',
-              palette.infra,
+              palette.rail,
               4,
             );
             line(
@@ -1866,12 +1905,12 @@
                 [40.75, -73.99],
               ],
               '新哈德逊河隧道（河底路线示意；预计 2035 年完工）',
-              palette.route,
+              palette.rail,
               3,
               '6 5',
             );            city(map, 'Newark Penn Station', 40.7347, -74.1642, 'infra');
             city(map, 'Manhattan Penn Station', 40.7506, -73.9935, 'infra');
-            city(map, 'Portal North Bridge（2026年11月通车）', 40.779, -74.055, 'infra');
+            city(map, 'Portal North Bridge', 40.75346, -74.095153, 'infra');
           },
         },
       ];
