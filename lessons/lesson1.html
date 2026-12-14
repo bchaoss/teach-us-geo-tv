@@ -1573,8 +1573,6 @@
           id: 'lesson1-map-1',
           center: [40.45, -74.2],
           zoom: 6,
-          minZoom: 4,
-          maxZoom: 9,
           states: true,
           metroNames: ['Boston', 'New York', 'Philadelphia', 'Washington'],
           draw(map) {
@@ -1617,8 +1615,6 @@
           id: 'lesson1-map-2',
           center: [42.1, -76.2],
           zoom: 6,
-          minZoom: 5,
-          maxZoom: 9,
           draw(map) {
             city(map, 'Port of New York and New Jersey', 40.67, -74.05, 'port');
             line(
@@ -1682,8 +1678,6 @@
           id: 'lesson1-map-3',
           center: [42.36, -71.12],
           zoom: 12,
-          minZoom: 10,
-          maxZoom: 16,
           draw(map) {
             city(map, 'Boston Harbor · 波士顿港', 42.34, -71.02, 'port');
             circle(map, 42.365, -71.09, 550, '剑桥 Kendall Square', palette.industry);
@@ -1696,8 +1690,6 @@
           id: 'lesson1-map-4',
           center: [41.1, -75.1],
           zoom: 7,
-          minZoom: 5,
-          maxZoom: 10,
           draw(map) {
             const ridge = [
               [41.95, -77.75],
@@ -1771,8 +1763,6 @@
           id: 'lesson1-map-5',
           center: [40.711, -74.006],
           zoom: 15,
-          minZoom: 13,
-          maxZoom: 18,
           draw(map) {
             area(
               map,
@@ -1807,8 +1797,6 @@
           id: 'lesson1-map-6',
           center: [40.675, -73.99],
           zoom: 13,
-          minZoom: 11,
-          maxZoom: 17,
           draw(map) {
             area(
               map,
@@ -1842,8 +1830,6 @@
           id: 'lesson1-map-7',
           center: [40.4, -75.0],
           zoom: 6,
-          minZoom: 4,
-          maxZoom: 9,
           draw(map) {
             line(
               map,
@@ -1937,8 +1923,6 @@
           id: 'lesson1-map-8',
           center: [40.65, -75.0],
           zoom: 7,
-          minZoom: 5,
-          maxZoom: 10,
           draw(map) {
             area(
               map,
@@ -2004,8 +1988,6 @@
           id: 'lesson1-map-9',
           center: [40.1, -75.1],
           zoom: 5,
-          minZoom: 4,
-          maxZoom: 8,
           draw(map) {
             city(map, 'Boston', 42.3601, -71.0589);
             city(map, 'Thermo Fisher · Waltham', 42.3763, -71.2362, 'industry', {
@@ -2031,8 +2013,6 @@
           id: 'lesson1-map-10',
           center: [38.98, -77.25],
           zoom: 10,
-          minZoom: 8,
-          maxZoom: 14,
           draw(map) {
             area(
               map,
@@ -2058,8 +2038,6 @@
           id: 'lesson1-map-11',
           center: [40.73, -74.08],
           zoom: 11,
-          minZoom: 9,
-          maxZoom: 15,
           draw(map) {
             line(
               map,
@@ -2154,8 +2132,6 @@
           cartoKey: window.CARTO_KEY || '',
           center: config.center,
           zoom: config.zoom,
-          minZoom: config.minZoom,
-          maxZoom: config.maxZoom,
           metroNames: config.metroNames || [],
           channelName: `${config.id}-sync`,
           popupName: `${config.id}-window`,
