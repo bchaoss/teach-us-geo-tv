@@ -1908,6 +1908,57 @@
           },
         },
       ];
+      function setupMapWindowLayout(root, map) {
+        document.body.classList.add('map-window');
+        document.body.style.padding = '8px';
+        document.body.style.overflow = 'hidden';
+
+        const main = root.closest('main');
+        const article = root.closest('article');
+        if (main) {
+          main.style.width = '100%';
+          main.style.maxWidth = 'none';
+          main.style.margin = '0';
+        }
+        if (article) {
+          article.style.width = '100%';
+          article.style.maxWidth = 'none';
+          article.style.margin = '0';
+          article.style.padding = '0';
+          article.style.border = '0';
+          article.style.boxShadow = 'none';
+
+          article.querySelectorAll('*').forEach((element) => {
+            if (element !== root && !element.contains(root) && !root.contains(element)) {
+              element.hidden = true;
+            }
+          });
+        }
+
+        root.style.display = 'block';
+        root.style.width = '100%';
+        root.style.height = 'calc(100vh - 16px)';
+        root.style.margin = '0';
+        root.style.padding = '8px';
+        root.style.border = '0';
+        root.style.borderRadius = '0';
+        root.style.boxShadow = 'none';
+
+        const caption = root.querySelector('.map-caption');
+        const mapElement = root.querySelector('.lesson-map');
+        if (caption) caption.style.display = 'block';
+        if (mapElement) {
+          mapElement.style.width = '100%';
+          mapElement.style.height = 'calc(100vh - 76px)';
+          mapElement.style.borderRadius = '8px';
+        }
+
+        document.title = caption?.textContent.trim() || 'Lesson 1 地图';
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => map.invalidateSize({ pan: false }));
+        });
+      }
+
       for (const config of maps) {
         const root = document.getElementById(`${config.id}-figure`);
         const legend = document.createElement('div');
@@ -1934,6 +1985,7 @@
         initLessonLayers(instance.map);
         addHydrography(instance.map);
         config.draw(instance.map);
+        if (instance.isMapWindow) setupMapWindowLayout(root, instance.map);
         const updateLegendButtons = () => {
           const groups = lessonLayers.get(instance.map);
           layerTypes.forEach((type) => {
