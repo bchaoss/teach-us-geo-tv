@@ -16,7 +16,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          fetch-depth: ${{ github.event_name == 'push' && 0 || 1 }}
+          fetch-depth: ${{ github.event_name == 'push' && '0' || '1' }}
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -34,7 +34,7 @@ jobs:
           AFTER_SHA: ${{ github.sha }}
         run: |
           if [ "$EVENT_NAME" = "pull_request" ]; then
-            printf '%s\n' "$PR_TITLE" | npx commitlint
+            printf '%s\\n' "$PR_TITLE" | npx commitlint
           else
             npx commitlint --from "$BEFORE_SHA" --to "$AFTER_SHA" --verbose
           fi
