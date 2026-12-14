@@ -174,15 +174,13 @@
         padding: 0;
         text-shadow:
           0 0 3px #fffdf9,
-          0 0 3px #fffdf9; /* 保留极淡白边防止地图线挡字 */
+          0 0 3px #fffdf9;
       }
 
-      /* 去掉 Leaflet 默认的小三角箭头 */
       .map-label--permanent.city-tooltip::before {
         display: none;
       }
 
-      /* 可选: 把重要港口的蓝框也去掉 */
       .map-label--permanent.ref-tooltip {
         background: transparent;
         border: none;

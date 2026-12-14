@@ -155,32 +155,81 @@
         color: var(--accent);
       }
       .map-legend {
-        display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: 5px 12px;
-        padding: 0; margin: 0; border: 0; background: transparent; font-size: 11px;
+        display: flex;
+        flex: 1;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 5px 12px;
+        padding: 0;
+        margin: 0;
+        border: 0;
+        background: transparent;
+        font-size: 11px;
       }
       .map-legend-item {
-        display: inline-flex; align-items: center; gap: 5px; padding: 2px 0;
-        border: 0; background: transparent; color: #57534e; cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 2px 0;
+        border: 0;
+        background: transparent;
+        color: #57534e;
+        cursor: pointer;
       }
-      .map-legend-item[aria-pressed="false"] { opacity: .38; text-decoration: line-through; }
-      .legend-swatch { display: inline-block; width: 21px; height: 0; border-top: 3px solid; }
-      .legend-swatch--water { border-color: #2c8f8b; }
-      .legend-swatch--road { border-color: #c66b35; border-top-style: dashed; }
-      .legend-swatch--rail { border-color: #8062a8; border-top-width: 4px; }
-      .legend-swatch--routes { border-color: #5c6f82; border-top-style: dashed; }
-      .legend-swatch--terrain { border-color: #9b8c72; border-top-style: dotted; }
+      .map-legend-item[aria-pressed='false'] {
+        opacity: 0.38;
+        text-decoration: line-through;
+      }
+      .legend-swatch {
+        display: inline-block;
+        width: 21px;
+        height: 0;
+        border-top: 3px solid;
+      }
+      .legend-swatch--water {
+        border-color: #2c8f8b;
+      }
+      .legend-swatch--road {
+        border-color: #c66b35;
+        border-top-style: dashed;
+      }
+      .legend-swatch--rail {
+        border-color: #8062a8;
+        border-top-width: 4px;
+      }
+      .legend-swatch--routes {
+        border-color: #5c6f82;
+        border-top-style: dashed;
+      }
+      .legend-swatch--terrain {
+        border-color: #9b8c72;
+        border-top-style: dotted;
+      }
       .legend-swatch--places,
       .legend-swatch--ports,
       .legend-swatch--industry,
       .legend-swatch--infrastructure {
-        width: 8px; height: 8px; border: 0; border-radius: 50%;
+        width: 8px;
+        height: 8px;
+        border: 0;
+        border-radius: 50%;
       }
-      .legend-swatch--places { background: #c26d3a; }
-      .legend-swatch--ports { background: #2563a6; }
-      .legend-swatch--industry { background: #3f916b; }
-      .legend-swatch--infrastructure { background: #a64f67; }
+      .legend-swatch--places {
+        background: #c26d3a;
+      }
+      .legend-swatch--ports {
+        background: #2563a6;
+      }
+      .legend-swatch--industry {
+        background: #3f916b;
+      }
+      .legend-swatch--infrastructure {
+        background: #a64f67;
+      }
       .legend-swatch--areas {
-        width: 12px; height: 9px; border: 1px solid #c39a3c;
+        width: 12px;
+        height: 9px;
+        border: 1px solid #c39a3c;
         background: rgb(195 154 60 / 18%);
       }
       .lesson-map {
@@ -408,12 +457,17 @@
           </figcaption>
           <div class="map-toolbar">
             <button class="map-window-btn" type="button" data-open-map>独立地图窗口 ↗</button>
-                      <div class="boundary-controls" aria-label="地图边界图层">
-              <button class="boundary-btn" data-boundary="states" type="button" aria-pressed="false">
+            <div class="boundary-controls" aria-label="地图边界图层">
+              <button
+                class="boundary-btn"
+                data-boundary="states"
+                type="button"
+                aria-pressed="false"
+              >
                 州界
               </button>
             </div>
-</div>
+          </div>
           <div
             id="lesson1-map-2"
             class="shared-map lesson-map"
@@ -438,12 +492,17 @@
           </figcaption>
           <div class="map-toolbar">
             <button class="map-window-btn" type="button" data-open-map>独立地图窗口 ↗</button>
-                      <div class="boundary-controls" aria-label="地图边界图层">
-              <button class="boundary-btn" data-boundary="states" type="button" aria-pressed="false">
+            <div class="boundary-controls" aria-label="地图边界图层">
+              <button
+                class="boundary-btn"
+                data-boundary="states"
+                type="button"
+                aria-pressed="false"
+              >
                 州界
               </button>
             </div>
-</div>
+          </div>
           <div
             id="lesson1-map-3"
             class="shared-map lesson-map"
@@ -463,12 +522,14 @@
             >。
           </li>
           <li>
-            <strong>地形壁垒与工程突破</strong
-            >：煤炭先通过重力铁路从 Carbondale 等矿区运至 Honesdale，再装入特拉华与哈德逊运河
-            (Delaware and Hudson Canal) 的船只。运河从 Honesdale 出发，沿 Lackawaxen River
-            接入 Delaware River，经 Port Jervis 后转向 Neversink 与 Rondout Creek，最终抵达
-            Hudson River 的 Rondout（今 Kingston 附近）；全长约 108 英里，共设 108 座船闸。
-            煤炭在 Rondout 转装蒸汽船，再运往沿河市场<sup class="footnote-ref" id="fnref-7"><a href="#fn-7">7</a></sup
+            <strong>地形壁垒与工程突破</strong>：煤炭先通过重力铁路从 Carbondale 等矿区运至
+            Honesdale，再装入特拉华与哈德逊运河 (Delaware and Hudson Canal) 的船只。运河从 Honesdale
+            出发，沿 Lackawaxen River 接入 Delaware River，经 Port Jervis 后转向 Neversink 与
+            Rondout Creek，最终抵达 Hudson River 的 Rondout（今 Kingston 附近）；全长约 108
+            英里，共设 108 座船闸。 煤炭在 Rondout 转装蒸汽船，再运往沿河市场<sup
+              class="footnote-ref"
+              id="fnref-7"
+              ><a href="#fn-7">7</a></sup
             >。
           </li>
           <li>
@@ -484,12 +545,17 @@
           </figcaption>
           <div class="map-toolbar">
             <button class="map-window-btn" type="button" data-open-map>独立地图窗口 ↗</button>
-                      <div class="boundary-controls" aria-label="地图边界图层">
-              <button class="boundary-btn" data-boundary="states" type="button" aria-pressed="false">
+            <div class="boundary-controls" aria-label="地图边界图层">
+              <button
+                class="boundary-btn"
+                data-boundary="states"
+                type="button"
+                aria-pressed="false"
+              >
                 州界
               </button>
             </div>
-</div>
+          </div>
           <div
             id="lesson1-map-4"
             class="shared-map lesson-map"
@@ -524,12 +590,17 @@
           </figcaption>
           <div class="map-toolbar">
             <button class="map-window-btn" type="button" data-open-map>独立地图窗口 ↗</button>
-                      <div class="boundary-controls" aria-label="地图边界图层">
-              <button class="boundary-btn" data-boundary="states" type="button" aria-pressed="false">
+            <div class="boundary-controls" aria-label="地图边界图层">
+              <button
+                class="boundary-btn"
+                data-boundary="states"
+                type="button"
+                aria-pressed="false"
+              >
                 州界
               </button>
             </div>
-</div>
+          </div>
           <div
             id="lesson1-map-5"
             class="shared-map lesson-map"
@@ -554,12 +625,17 @@
           </figcaption>
           <div class="map-toolbar">
             <button class="map-window-btn" type="button" data-open-map>独立地图窗口 ↗</button>
-                      <div class="boundary-controls" aria-label="地图边界图层">
-              <button class="boundary-btn" data-boundary="states" type="button" aria-pressed="false">
+            <div class="boundary-controls" aria-label="地图边界图层">
+              <button
+                class="boundary-btn"
+                data-boundary="states"
+                type="button"
+                aria-pressed="false"
+              >
                 州界
               </button>
             </div>
-</div>
+          </div>
           <div
             id="lesson1-map-6"
             class="shared-map lesson-map"
@@ -604,12 +680,17 @@
           </figcaption>
           <div class="map-toolbar">
             <button class="map-window-btn" type="button" data-open-map>独立地图窗口 ↗</button>
-                      <div class="boundary-controls" aria-label="地图边界图层">
-              <button class="boundary-btn" data-boundary="states" type="button" aria-pressed="false">
+            <div class="boundary-controls" aria-label="地图边界图层">
+              <button
+                class="boundary-btn"
+                data-boundary="states"
+                type="button"
+                aria-pressed="false"
+              >
                 州界
               </button>
             </div>
-</div>
+          </div>
           <div
             id="lesson1-map-7"
             class="shared-map lesson-map"
@@ -748,12 +829,17 @@
           </figcaption>
           <div class="map-toolbar">
             <button class="map-window-btn" type="button" data-open-map>独立地图窗口 ↗</button>
-                      <div class="boundary-controls" aria-label="地图边界图层">
-              <button class="boundary-btn" data-boundary="states" type="button" aria-pressed="false">
+            <div class="boundary-controls" aria-label="地图边界图层">
+              <button
+                class="boundary-btn"
+                data-boundary="states"
+                type="button"
+                aria-pressed="false"
+              >
                 州界
               </button>
             </div>
-</div>
+          </div>
           <div
             id="lesson1-map-8"
             class="shared-map lesson-map"
@@ -830,12 +916,17 @@
           </figcaption>
           <div class="map-toolbar">
             <button class="map-window-btn" type="button" data-open-map>独立地图窗口 ↗</button>
-                      <div class="boundary-controls" aria-label="地图边界图层">
-              <button class="boundary-btn" data-boundary="states" type="button" aria-pressed="false">
+            <div class="boundary-controls" aria-label="地图边界图层">
+              <button
+                class="boundary-btn"
+                data-boundary="states"
+                type="button"
+                aria-pressed="false"
+              >
                 州界
               </button>
             </div>
-</div>
+          </div>
           <div
             id="lesson1-map-9"
             class="shared-map lesson-map"
@@ -881,12 +972,17 @@
           </figcaption>
           <div class="map-toolbar">
             <button class="map-window-btn" type="button" data-open-map>独立地图窗口 ↗</button>
-                      <div class="boundary-controls" aria-label="地图边界图层">
-              <button class="boundary-btn" data-boundary="states" type="button" aria-pressed="false">
+            <div class="boundary-controls" aria-label="地图边界图层">
+              <button
+                class="boundary-btn"
+                data-boundary="states"
+                type="button"
+                aria-pressed="false"
+              >
                 州界
               </button>
             </div>
-</div>
+          </div>
           <div
             id="lesson1-map-10"
             class="shared-map lesson-map"
@@ -929,12 +1025,17 @@
           </figcaption>
           <div class="map-toolbar">
             <button class="map-window-btn" type="button" data-open-map>独立地图窗口 ↗</button>
-                      <div class="boundary-controls" aria-label="地图边界图层">
-              <button class="boundary-btn" data-boundary="states" type="button" aria-pressed="false">
+            <div class="boundary-controls" aria-label="地图边界图层">
+              <button
+                class="boundary-btn"
+                data-boundary="states"
+                type="button"
+                aria-pressed="false"
+              >
                 州界
               </button>
             </div>
-</div>
+          </div>
           <div
             id="lesson1-map-11"
             class="shared-map lesson-map"
@@ -1191,8 +1292,16 @@
       };
       const lessonLayers = new WeakMap();
       const layerTypes = [
-        'water', 'road', 'rail', 'routes', 'terrain',
-        'places', 'ports', 'industry', 'infrastructure', 'areas',
+        'water',
+        'road',
+        'rail',
+        'routes',
+        'terrain',
+        'places',
+        'ports',
+        'industry',
+        'infrastructure',
+        'areas',
       ];
       const layerLabels = {
         water: '河流与运河',
@@ -1207,10 +1316,13 @@
         areas: '区域范围（示意）',
       };
       const initLessonLayers = (map) => {
-        const groups = Object.fromEntries(layerTypes.map((type) => [type, L.featureGroup().addTo(map)]));
+        const groups = Object.fromEntries(
+          layerTypes.map((type) => [type, L.featureGroup().addTo(map)]),
+        );
         lessonLayers.set(map, groups);
       };
-      const addLessonLayer = (map, layer, type) => (lessonLayers.get(map)?.[type] || map).addLayer(layer);
+      const addLessonLayer = (map, layer, type) =>
+        (lessonLayers.get(map)?.[type] || map).addLayer(layer);
       const setLessonLayerVisibility = (map, visibility) => {
         const groups = lessonLayers.get(map);
         if (!groups) return;
@@ -1222,15 +1334,18 @@
       };
       const getLessonLayerVisibility = (map) => {
         const groups = lessonLayers.get(map);
-        return Object.fromEntries(layerTypes.map((type) => [type, !groups || map.hasLayer(groups[type])]));
+        return Object.fromEntries(
+          layerTypes.map((type) => [type, !groups || map.hasLayer(groups[type])]),
+        );
       };
       const city = (map, name, lat, lon, kind = 'city', opts = {}) => {
-        const pointType = {
-          city: 'places',
-          port: 'ports',
-          industry: 'industry',
-          infra: 'infrastructure',
-        }[kind] || 'places';
+        const pointType =
+          {
+            city: 'places',
+            port: 'ports',
+            industry: 'industry',
+            infra: 'infrastructure',
+          }[kind] || 'places';
         const marker = L.circleMarker([lat, lon], {
           radius: opts.radius || 5,
           color: '#fffdf9',
@@ -1285,7 +1400,10 @@
         };
         const style = styles[type];
         const layer = L.polyline(points, {
-          color: style.color, weight: style.weight, opacity: 0.9, dashArray: style.dashArray || undefined,
+          color: style.color,
+          weight: style.weight,
+          opacity: 0.9,
+          dashArray: style.dashArray || undefined,
         });
         addLessonLayer(map, layer, type);
         const hitLayer = L.polyline(points, {
@@ -1369,7 +1487,8 @@
             const bounds = map.getBounds();
             const detailed = zoom >= 10;
             const params = new URLSearchParams({
-              where: "gnisidlabel IN ('Hudson River', 'Charles River', 'Potomac River', 'East River', 'Hackensack River', 'Gowanus Canal')",
+              where:
+                "gnisidlabel IN ('Hudson River', 'Charles River', 'Potomac River', 'East River', 'Hackensack River', 'Gowanus Canal')",
               geometry: JSON.stringify({
                 xmin: bounds.getWest(),
                 ymin: bounds.getSouth(),
@@ -1489,7 +1608,8 @@
               '大西洋沿岸城市带',
               palette.route,
               3,
-            );          },
+            );
+          },
         },
         {
           id: 'lesson1-map-2',
@@ -1529,7 +1649,7 @@
                 [43.156, -77.608],
                 [43.048, -76.147],
                 [43.212, -75.455],
-                [43.10, -75.23],
+                [43.1, -75.23],
                 [43.043, -74.86],
                 [42.814, -73.94],
                 [42.652, -73.756],
@@ -1712,7 +1832,8 @@
               'Prospect Heights',
               palette.industry,
               0.1,
-            );            city(map, '65 6th Avenue · NYPD 78 分局 / 剧集第 99 分局', 40.6809, -73.9742, 'infra');
+            );
+            city(map, '65 6th Avenue · NYPD 78 分局 / 剧集第 99 分局', 40.6809, -73.9742, 'infra');
           },
         },
         {
@@ -1885,9 +2006,18 @@
           maxZoom: 8,
           draw(map) {
             city(map, 'Boston', 42.3601, -71.0589);
-            city(map, 'Thermo Fisher · Waltham', 42.3763, -71.2362, 'industry', { direction: 'left', offset: [-8, 0] });
-            city(map, 'GE Vernova · Cambridge', 42.36737, -71.08001, 'industry', { direction: 'top', offset: [0, -8] });
-            city(map, 'Analog Devices · Wilmington', 42.553, -71.173, 'industry', { direction: 'right', offset: [8, 0] });
+            city(map, 'Thermo Fisher · Waltham', 42.3763, -71.2362, 'industry', {
+              direction: 'left',
+              offset: [-8, 0],
+            });
+            city(map, 'GE Vernova · Cambridge', 42.36737, -71.08001, 'industry', {
+              direction: 'top',
+              offset: [0, -8],
+            });
+            city(map, 'Analog Devices · Wilmington', 42.553, -71.173, 'industry', {
+              direction: 'right',
+              offset: [8, 0],
+            });
             city(map, 'Manhattan · JPMorgan Chase / Morgan Stanley', 40.755, -73.98, 'industry');
             city(map, 'Purchase · Mastercard', 41.04, -73.71, 'industry');
             city(map, 'New Brunswick · Johnson & Johnson', 40.4862, -74.4518, 'industry');
@@ -1901,7 +2031,8 @@
           zoom: 10,
           minZoom: 8,
           maxZoom: 14,
-          draw(map) {            area(
+          draw(map) {
+            area(
               map,
               [
                 [39.02, -77.55],
@@ -1951,7 +2082,8 @@
               palette.rail,
               3,
               '6 5',
-            );            city(map, 'Newark Penn Station', 40.7347, -74.1642, 'infra');
+            );
+            city(map, 'Newark Penn Station', 40.7347, -74.1642, 'infra');
             city(map, 'Manhattan Penn Station', 40.7506, -73.9935, 'infra');
             city(map, 'Portal North Bridge', 40.75346, -74.095153, 'infra');
           },
@@ -2053,7 +2185,8 @@
               item.innerHTML = `<span class="legend-swatch legend-swatch--${type}"></span>${layerLabels[type]}`;
               legend.append(item);
             }
-            legend.querySelector(`[data-layer-toggle="${type}"]`)
+            legend
+              .querySelector(`[data-layer-toggle="${type}"]`)
               .setAttribute('aria-pressed', String(instance.map.hasLayer(group)));
           });
           legend.hidden = legend.childElementCount === 0;
@@ -2069,7 +2202,9 @@
           instance.broadcastState();
         });
         updateLegendButtons();
-        root.querySelector('[data-open-map]')?.addEventListener('click', () => instance.openMapWindow());
+        root
+          .querySelector('[data-open-map]')
+          ?.addEventListener('click', () => instance.openMapWindow());
       }
     </script>
   </body>
