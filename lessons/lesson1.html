@@ -136,7 +136,7 @@
       }
       .map-toolbar {
         display: flex;
-        justify-content: flex-end;
+        justify-content: space-between;
         align-items: center;
         gap: 8px;
         margin-bottom: 8px;
@@ -155,11 +155,9 @@
         color: var(--accent);
       }
       .map-legend {
-        display: flex; flex-wrap: wrap; align-items: center; gap: 7px 14px;
-        padding: 7px 10px; margin: 0 0 8px; border: 1px solid var(--border);
-        border-radius: 7px; background: #fffdf9; font-size: 11px;
+        display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: 5px 12px;
+        padding: 0; margin: 0; border: 0; background: transparent; font-size: 11px;
       }
-      .map-legend[hidden] { display: none; }
       .map-legend-item {
         display: inline-flex; align-items: center; gap: 5px; padding: 2px 0;
         border: 0; background: transparent; color: #57534e; cursor: pointer;
@@ -1834,12 +1832,12 @@
         const root = document.getElementById(`${config.id}-figure`);
         const legend = document.createElement('div');
         legend.className = 'map-legend';
-        legend.hidden = true;
+        legend.hidden = false;
         legend.setAttribute('aria-label', '地图图例，点击类别可切换显示');
         legend.innerHTML = layerTypes.map((type) =>
           `<button class="map-legend-item" type="button" data-layer-toggle="${type}" aria-pressed="true"><span class="legend-swatch legend-swatch--${type}"></span>${layerLabels[type]}</button>`,
         ).join('');
-        root.querySelector('.map-toolbar')?.after(legend);
+        root.querySelector('.map-toolbar')?.append(legend);
         const instance = createMap({
           elementId: config.id,
           cartoKey: window.CARTO_KEY || '',
@@ -1874,11 +1872,7 @@
           updateLegendButtons();
           instance.broadcastState();
         });
-        root.querySelector('[data-open-map]')?.addEventListener('click', () => {
-          legend.hidden = !legend.hidden;
-          root.querySelector('[data-open-map]').setAttribute('aria-expanded', String(!legend.hidden));
-        });
-        root.querySelector('[data-open-map]')?.addEventListener('dblclick', () => instance.openMapWindow());
+        root.querySelector('[data-open-map]')?.addEventListener('click', () => instance.openMapWindow());
       }
     </script>
   </body>
