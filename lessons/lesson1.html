@@ -1750,7 +1750,7 @@
       for (const config of maps) {
         const root = document.getElementById(`${config.id}-figure`);
         if (!root) continue;
-        const legend = document.createElement('div'); = document.createElement('div');
+        const legend = document.createElement('div');
         legend.className = 'map-legend';
         legend.hidden = false;
         legend.setAttribute('aria-label', '地图图例，点击类别可切换显示');
